@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daniel Lucas Bessa Diniz — Tecnologia, Produtividade e Ferramentas com IA</title>
-  <meta name="description" content="Daniel Lucas Bessa Diniz (35 anos) — Bacharel em Direito, servidor público do IBGE e entusiasta de tecnologia que cria ferramentas práticas e aplicativos com apoio de Inteligência Artificial." />
-  <meta name="keywords" content="Daniel Lucas Bessa Diniz, DL Notes, IBGE, CNU, Tecnologia, Inteligência Artificial, Ferramentas úteis, Kotlin, Android" />
+  <title>Daniel Lucas Bessa Diniz — Tecnologia, DL Notes e Soluções com IA</title>
+  <meta name="description" content="Daniel Lucas Bessa Diniz (35 anos) — Bacharel em Direito, servidor público do IBGE e criador do DL Notes e ferramentas práticas com Inteligência Artificial." />
+  <meta name="keywords" content="Daniel Lucas Bessa Diniz, DL Notes, DL Notes Beta, IBGE, CNU, Tecnologia, Inteligência Artificial, Android, S Pen" />
   <meta name="author" content="Daniel Lucas Bessa Diniz" />
-  <meta property="og:title" content="Daniel Lucas Bessa Diniz" />
-  <meta property="og:description" content="Entusiasta da tecnologia, Direito e soluções práticas do dia a dia criadas com Inteligência Artificial." />
+  <meta property="og:title" content="Daniel Lucas Bessa Diniz — DL Notes &amp; Ferramentas" />
+  <meta property="og:description" content="Conheça os projetos de Daniel Lucas Bessa Diniz, incluindo o aplicativo DL Notes para Android/S Pen." />
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="https://daniellucas2025.github.io/" />
   <script type="application/ld+json">
@@ -23,7 +23,7 @@
     "alumniOf": "Direito",
     "birthPlace": "Iguatu, CE, Brasil",
     "jobTitle": "Técnico em Informações Geográficas e Estatísticas (IBGE)",
-    "description": "Entusiasta de tecnologia que desenvolve ferramentas práticas e aplicativos para o dia a dia com apoio de Inteligência Artificial."
+    "description": "Entusiasta de tecnologia que desenvolve o aplicativo DL Notes e ferramentas práticas para o dia a dia com apoio de Inteligência Artificial."
   }
   </script>
   <style>
@@ -35,6 +35,7 @@
       --muted: #9ca3af;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #16a34a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -44,15 +45,16 @@
       line-height: 1.65;
       min-height: 100vh;
     }
-    .container { max-width: 920px; margin: 0 auto; padding: 48px 20px 64px; }
-    header {
-      background: rgba(17, 24, 39, 0.85);
+    .container { max-width: 940px; margin: 0 auto; padding: 48px 20px 64px; }
+    header, .spotlight {
+      background: rgba(17, 24, 39, 0.88);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 36px;
+      padding: 34px;
       backdrop-filter: blur(10px);
       margin-bottom: 28px;
     }
+    .spotlight { border-color: rgba(56, 189, 248, 0.35); }
     .badge {
       display: inline-block;
       background: var(--accent-soft);
@@ -64,41 +66,46 @@
       margin-bottom: 14px;
     }
     h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
-    .lead { color: var(--muted); font-size: 1.05rem; max-width: 720px; }
-    .meta {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;
-    }
+    h2 { font-size: 1.3rem; margin: 28px 0 14px; color: #e2e8f0; }
+    .lead { color: var(--muted); font-size: 1.04rem; max-width: 740px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
     .meta span {
       background: #1e293b; border: 1px solid var(--border);
       padding: 6px 12px; border-radius: 10px; font-size: 0.88rem; color: #cbd5e1;
     }
-    h2 { font-size: 1.25rem; margin: 28px 0 14px; color: #e2e8f0; }
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px; margin: 18px 0 22px;
+    }
+    .compare-box {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .compare-box h3 { font-size: 1rem; color: var(--accent); margin-bottom: 8px; }
+    .compare-box ul { list-style: none; font-size: 0.9rem; color: #cbd5e1; }
+    .compare-box li { margin-bottom: 5px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px; font-weight: 600; font-size: 0.92rem;
+      text-decoration: none; transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-whatsapp { background: var(--green); color: #ffffff; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid #334155; }
     .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
       transition: transform 0.18s ease, border-color 0.18s ease;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between;
     }
     .card:hover { transform: translateY(-3px); border-color: var(--accent); }
     .card h3 { font-size: 1.08rem; margin-bottom: 8px; color: var(--accent); }
     .card p { font-size: 0.92rem; color: var(--muted); }
-    .card .tag {
-      margin-top: 14px; font-size: 0.78rem; color: #94a3b8; font-weight: 600;
-    }
-    footer {
-      margin-top: 42px; text-align: center; color: var(--muted); font-size: 0.88rem;
-    }
+    .card .tag { margin-top: 14px; font-size: 0.78rem; color: #94a3b8; font-weight: 600; }
+    footer { margin-top: 42px; text-align: center; color: var(--muted); font-size: 0.88rem; }
     footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
@@ -118,16 +125,39 @@
       </div>
     </header>
 
-    <h2>Ferramentas Úteis Desenvolvidas</h2>
-    <div class="grid">
-      <a class="card" href="https://github.com/daniellucas2025/dlnotes" target="_blank" rel="noopener">
-        <div>
-          <h3>📱 DL Notes</h3>
-          <p>Caderno digital completo para Android (Kotlin / Jetpack Compose) com S Pen, leitura e marcação de PDFs, mapas mentais, fitas de estudo, OCR offline e backup no Google Drive.</p>
+    <section id="dlnotes" class="spotlight">
+      <span class="badge">Projeto em Destaque &bull; Android &amp; S Pen</span>
+      <h2 style="margin-top:0; font-size:1.55rem;">📱 DL Notes — Caderno Digital &amp; Leitor de PDF</h2>
+      <p class="lead">
+        Aplicativo Android desenvolvido em Kotlin e Jetpack Compose focado em estudos e produtividade: escrita fluida com S Pen, leitura e marcação em PDFs grandes, mapas mentais, fitas de estudo, OCR offline, áudio sincronizado e backup no Google Drive.
+      </p>
+      <div class="compare-grid">
+        <div class="compare-box">
+          <h3>Versão Beta (Gratuita para testar)</h3>
+          <ul>
+            <li>• Até 3 notas completas para testar</li>
+            <li>• Leitura de PDF e ferramentas de caneta</li>
+            <li>• Ideal para experimentar no tablet e celular</li>
+          </ul>
         </div>
-        <span class="tag">Android &bull; Produtividade</span>
-      </a>
+        <div class="compare-box">
+          <h3>Acesso Completo (Chave por E-mail)</h3>
+          <ul>
+            <li>• Notas e cadernos ilimitados</li>
+            <li>• Todos os adesivos, capas e carimbos</li>
+            <li>• Exportação PDF completa e backup</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/daniellucas2025/dlnotes-releases/releases/latest" target="_blank" rel="noopener">⬇️ Baixar DL Notes Beta (APK)</a>
+        <a class="btn btn-whatsapp" href="https://wa.me/5588997774322?text=Ol%C3%A1!%20Vi%20o%20DL%20Notes%20no%20site%20e%20gostaria%20de%20adquirir%20a%20chave%20de%20acesso%20completo." target="_blank" rel="noopener">💬 Solicitar Chave (WhatsApp)</a>
+        <a class="btn btn-outline" href="https://t.me/dlconcurseiro" target="_blank" rel="noopener">✈️ Telegram (@dlconcurseiro)</a>
+      </div>
+    </section>
 
+    <h2>Outras Ferramentas Úteis Desenvolvidas</h2>
+    <div class="grid">
       <a class="card" href="https://github.com/daniellucas2025/visualizador-kml" target="_blank" rel="noopener">
         <div>
           <h3>🗺️ Visualizador KML</h3>
@@ -144,10 +174,10 @@
         <span class="tag">Rotina &bull; Utilitário</span>
       </a>
 
-      <a class="card" href="https://github.com/daniellucas2025/dlconcurseiro" target="_blank" rel="noopener">
+      <a class="card" href="https://github.com/daniellucas2025/caderno-do-trt" target="_blank" rel="noopener">
         <div>
-          <h3>📚 ConcursoStudio &amp; Estudos</h3>
-          <p>uma ferramenta web (100% estática, sem necessidade de servidor ou instalação complexa) criada para concurseiros, professores, mentores e studygrams produzirem posts profissionais em segundos e exportarem em PNG de alta resolução (1080px) pronto para o Instagram, TikTok, YouTube e WhatsApp.</p>
+          <h3>📚 Caderno do TRT &amp; Estudos</h3>
+          <p>Organizadores de metas, cronogramas e materiais em HTML para otimizar a preparação em concursos públicos.</p>
         </div>
         <span class="tag">Estudos &bull; Organização</span>
       </a>
@@ -170,7 +200,9 @@
     </div>
 
     <footer>
-      Perfil no GitHub: <a href="https://github.com/daniellucas2025" target="_blank" rel="noopener">@daniellucas2025</a>
+      Perfil no GitHub: <a href="https://github.com/daniellucas2025" target="_blank" rel="noopener">@daniellucas2025</a> &bull;
+      <a href="https://t.me/dlconcurseiro" target="_blank" rel="noopener">Telegram</a> &bull;
+      <a href="https://wa.me/5588997774322" target="_blank" rel="noopener">WhatsApp</a>
     </footer>
   </div>
 </body>

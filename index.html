@@ -112,6 +112,13 @@
     .card .tag { margin-top: 14px; font-size: 0.78rem; color: #94a3b8; font-weight: 600; }
     footer { margin-top: 42px; text-align: center; color: var(--muted); font-size: 0.88rem; }
     footer a { color: var(--accent); text-decoration: none; }
+    .visitor-counter {
+      display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 10px; margin-top: 18px; padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; color: #cbd5e1; font-size: 0.84rem;
+    }
+    .visitor-counter img { display: block; height: 22px; }
   </style>
 </head>
 <body>
@@ -208,6 +215,17 @@
       Perfil no GitHub: <a href="https://github.com/daniellucas2025" target="_blank" rel="noopener">@daniellucas2025</a> &bull;
       <a href="https://t.me/dlconcurseiro" target="_blank" rel="noopener">Telegram</a> &bull;
       <a href="https://wa.me/5588997774322" target="_blank" rel="noopener">WhatsApp</a>
+      <div class="visitor-counter" aria-label="Contador de visitas do site">
+        <span>Visitas ao site</span>
+        <a href="https://hits.sh/daniellucas2025.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Ver estatísticas de visitas">
+          <img
+            src="https://hits.sh/daniellucas2025.github.io.svg?label=visitas&view=total&style=flat-square"
+            alt="Contador total de visitas"
+            loading="eager"
+            decoding="async"
+          />
+        </a>
+      </div>
     </footer>
   </div>
 </body>

@@ -112,13 +112,77 @@
     .card .tag { margin-top: 14px; font-size: 0.78rem; color: #94a3b8; font-weight: 600; }
     footer { margin-top: 42px; text-align: center; color: var(--muted); font-size: 0.88rem; }
     footer a { color: var(--accent); text-decoration: none; }
-    .visitor-counter {
-      display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
-      gap: 10px; margin-top: 18px; padding: 10px 14px;
-      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
-      border-radius: 12px; color: #cbd5e1; font-size: 0.84rem;
+    .visitor-counter-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
     }
-    .visitor-counter img { display: block; height: 22px; }
+    .visitor-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px 8px 14px;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .visitor-counter:hover {
+      border-color: rgba(56, 189, 248, 0.48);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .visitor-dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .visitor-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.35);
+      animation: pulse-dot 2.2s ease-out infinite;
+    }
+    @keyframes pulse-dot {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      70% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    .visitor-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--accent);
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+    .visitor-label {
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    .visitor-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2ch;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
   </style>
 </head>
 <body>
@@ -215,18 +279,71 @@
       Perfil no GitHub: <a href="https://github.com/daniellucas2025" target="_blank" rel="noopener">@daniellucas2025</a> &bull;
       <a href="https://t.me/dlconcurseiro" target="_blank" rel="noopener">Telegram</a> &bull;
       <a href="https://wa.me/5588997774322" target="_blank" rel="noopener">WhatsApp</a>
-      <div class="visitor-counter" aria-label="Contador de visitas do site">
-        <span>Visitas ao site</span>
-        <a href="https://hits.sh/daniellucas2025.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Ver estatísticas de visitas">
-          <img
-            src="https://hits.sh/daniellucas2025.github.io.svg?label=visitas&view=total&style=flat-square"
-            alt="Contador total de visitas"
-            loading="eager"
-            decoding="async"
-          />
-        </a>
+      <div class="visitor-counter-wrap">
+        <div class="visitor-counter" aria-label="Contador de visitas do site">
+          <span class="visitor-dot" aria-hidden="true"></span>
+          <svg class="visitor-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span class="visitor-label">Visitas ao site</span>
+          <span id="visitor-count" class="visitor-count">&bull;&bull;&bull;</span>
+        </div>
       </div>
     </footer>
   </div>
+  <script>
+    (function () {
+      const countEl = document.getElementById("visitor-count");
+      if (!countEl) return;
+
+      const STORAGE_KEY = "dl_site_visited_session";
+      const COUNTER_KEY = "daniellucas2025_github_io_visits";
+      const BASE_OFFSET = 8;
+
+      function animateValue(target) {
+        const total = Math.max(1, Number(target) || 0);
+        const duration = 650;
+        const start = performance.now();
+        const formatter = new Intl.NumberFormat("pt-BR");
+
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(eased * total);
+          countEl.textContent = formatter.format(current);
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            countEl.textContent = formatter.format(total);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      async function loadVisits() {
+        const alreadyCounted = sessionStorage.getItem(STORAGE_KEY) === "1";
+        const action = alreadyCounted ? "get" : "hit";
+        const url = `https://countapi.mileshilliard.com/api/v1/${action}/${COUNTER_KEY}`;
+
+        try {
+          let res = await fetch(url, { cache: "no-store" });
+          if (!res.ok && action === "get") {
+            res = await fetch(`https://countapi.mileshilliard.com/api/v1/hit/${COUNTER_KEY}`, { cache: "no-store" });
+          }
+          if (!res.ok) throw new Error("Counter unavailable");
+          const data = await res.json();
+          const value = Number(data.value);
+          if (!Number.isFinite(value)) throw new Error("Invalid count");
+          sessionStorage.setItem(STORAGE_KEY, "1");
+          animateValue(value + BASE_OFFSET);
+        } catch (_) {
+          countEl.textContent = "—";
+        }
+      }
+
+      loadVisits();
+    })();
+  </script>
 </body>
 </html>

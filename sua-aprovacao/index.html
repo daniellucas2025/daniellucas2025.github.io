@@ -409,6 +409,96 @@ summary .ico{width:16px;height:16px;color:var(--cy)}
 .onb-step b{font-size:13px}
 .onb-step span{font-size:11.5px;color:var(--mut);line-height:1.4}
 @media(max-width:640px){.onb-steps{grid-template-columns:1fr}}
+
+/* Planilha por Disciplina */
+.pl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.pl-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:680px}
+.pl-tbl th{
+  background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:9px 10px;text-align:left;font-size:11.5px;color:var(--mut);font-weight:600;white-space:nowrap
+}
+.pl-tbl td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.pl-dis-hd td{padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pl-dis-btn{
+  display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;
+  background:transparent;color:var(--tx);font:600 14px inherit;cursor:pointer;text-align:left
+}
+.pl-dis-btn:hover{filter:brightness(1.06)}
+.pl-dot{width:10px;height:10px;border-radius:999px;flex-shrink:0}
+.pl-meta{
+  display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;
+  border-radius:6px;border:1.5px solid currentColor;font-size:11px;font-weight:700;flex-shrink:0
+}
+.pl-star{
+  background:transparent;border:0;padding:2px;cursor:pointer;color:var(--dim);
+  display:inline-grid;place-items:center;flex-shrink:0;transition:.15s
+}
+.pl-star.on{color:var(--amber)}
+.pl-star svg{width:14px;height:14px}
+.pl-chk{
+  width:21px;height:21px;border-radius:6px;border:2px solid var(--line);
+  background:var(--surface);cursor:pointer;display:inline-grid;place-items:center;
+  color:#fff;padding:0;transition:.15s;flex-shrink:0
+}
+.pl-chk:hover{border-color:var(--cy)}
+.pl-chk.on{background:var(--green);border-color:var(--green)}
+.pl-chk.err.on{background:var(--amber);border-color:var(--amber)}
+.pl-chk svg{width:13px;height:13px}
+.pl-anotar{
+  background:transparent;border:0;color:var(--mut);font:500 11.5px inherit;
+  cursor:pointer;padding:2px 6px;border-radius:999px;text-decoration:underline;
+  text-underline-offset:3px;white-space:nowrap
+}
+.pl-anotar:hover{color:var(--tx)}
+.pl-anotar.ok{background:rgba(52,211,153,.14);color:var(--green);text-decoration:none;font-weight:700}
+.pl-anotar.mid{background:rgba(251,191,36,.15);color:var(--amber);text-decoration:none;font-weight:700}
+.pl-anotar.low{background:rgba(251,113,133,.16);color:var(--red);text-decoration:none;font-weight:700}
+.pl-total td{background:var(--surface);font-size:12px;font-weight:700;color:var(--mut)}
+
+/* Ciclo de Estudos */
+.cyc-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(120deg,rgba(77,107,255,.18),rgba(161,116,255,.14));
+  border:1px solid rgba(77,107,255,.4);border-radius:18px;padding:18px 20px;margin-bottom:16px
+}
+.cyc-item{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface);margin-bottom:8px
+}
+.cyc-item.cur{
+  border-color:var(--cy);background:rgba(53,214,238,.10);
+  box-shadow:0 6px 20px rgba(53,214,238,.14)
+}
+.cyc-idx{
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12px;flex-shrink:0
+}
+.cyc-item.cur .cyc-idx{background:var(--cy);color:#061021;border-color:var(--cy)}
+
+/* Banner seguro de atualização do PWA */
+.upd-banner{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:130;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+  background:var(--card-2);border:1px solid var(--cy);border-radius:16px;
+  padding:12px 16px;box-shadow:0 16px 40px rgba(0,0,0,.45);max-width:calc(100% - 28px);font-size:13px
+}
+@media(max-width:860px){.upd-banner{bottom:84px}}
+
+/* Impressão / Relatório PDF limpo */
+@media print{
+  body{background:#fff!important;color:#111!important;font-size:12px}
+  .side,.topbar,.toasts,.upd-banner,.auth-gate,.modal-bg,.no-print,button{display:none!important}
+  .shell{display:block!important}
+  .main{margin:0!important;padding:0!important}
+  .content{padding:0!important}
+  .card,.exam-card,.kpi{
+    background:#fff!important;color:#111!important;border:1px solid #d1d5db!important;
+    box-shadow:none!important;break-inside:avoid;margin-bottom:12px
+  }
+  .badge{border:1px solid #9ca3af!important;color:#111!important;background:#f3f4f6!important}
+  .print-head{display:block!important;margin-bottom:14px;border-bottom:2px solid #111;padding-bottom:8px}
+}
+.print-head{display:none}
 .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
 .auth-brand .brand-mark{
   width:88px;height:88px;border-radius:22px;margin-bottom:14px;padding:9px;
@@ -543,7 +633,11 @@ const ICONS = {
   calendar:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
   eye:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
   cloud:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
-  user:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+  user:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  grid:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>',
+  refresh:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>',
+  clipboard:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>',
+  printer:'<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
 };
 
 const NAV = [
@@ -551,14 +645,20 @@ const NAV = [
   {id:'Concursos',   label:'Concursos',  sub:'Gerencie concursos de qualquer área e banca', icon:ICONS.award},
   {id:'Importar',    label:'Importar',   sub:'PDF multi-banca, texto livre ou tópico avulso', icon:ICONS.upload},
   {id:'Biblioteca',  label:'Biblioteca', sub:'Assuntos únicos compartilhados entre editais', icon:ICONS.book},
+  {id:'Planilha',    label:'Planilha',   sub:'Controle por disciplina: teoria, erros e revisões', icon:ICONS.grid},
+  {id:'Ciclo',       label:'Ciclo',      sub:'Ciclo automático baseado em peso e desempenho', icon:ICONS.refresh},
   {id:'Registrar',   label:'Registrar',  sub:'Cronômetro, Pomodoro e sessões de estudo', icon:ICONS.clock},
-  {id:'Revisões',    label:'Revisões',   sub:'Repetição espaçada inteligente (1·7·15·30·60d)', icon:ICONS.repeat},
-  {id:'Previsão',    label:'Previsão',   sub:'Simulador de ritmo, metas e desempenho', icon:ICONS.chart},
+  {id:'Simulados',   label:'Simulados',  sub:'Histórico e evolução de simulados e redações', icon:ICONS.clipboard},
+  {id:'Revisões',    label:'Revisões',   sub:'Repetição espaçada e Caderno de Erros', icon:ICONS.repeat},
+  {id:'Previsão',    label:'Previsão',   sub:'Simulador de ritmo, metas e relatório PDF', icon:ICONS.chart},
   {id:'Dados',       label:'Dados',      sub:'Preferências, backups JSON e exportação CSV', icon:ICONS.db}
 ];
 
 /* ==================== ESTADO & PERSISTÊNCIA ==================== */
-let S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:'dark', foco:null, customAreas:[], customBancas:[]};
+let S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:'dark', foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18};
+let simTab = 'sim';
+let plCollapsed = {};
+let waitingSw = null;
 let view = 'Visão geral';
 let modal = null;
 let prev = null;
@@ -571,6 +671,7 @@ let filters = {
   tplArea:'', tplSearch:'',
   bSearch:'', bConcurso:'', bArea:'', bBanca:'', bDis:'', bStatus:'',
   errConcurso:'', errDis:'',
+  plConcurso:'',
   regTopic:''
 };
 
@@ -585,7 +686,12 @@ function migrate(x){
     theme: x.theme === 'light' ? 'light' : 'dark',
     foco: x.foco || null,
     customAreas: Array.isArray(x.customAreas) ? x.customAreas : [],
-    customBancas: Array.isArray(x.customBancas) ? x.customBancas : []
+    customBancas: Array.isArray(x.customBancas) ? x.customBancas : [],
+    planRevs: Math.min(5, Math.max(1, Number(x.planRevs) || 1)),
+    simulados: Array.isArray(x.simulados) ? x.simulados : [],
+    redacoes: Array.isArray(x.redacoes) ? x.redacoes : [],
+    cicloIdx: Math.max(0, Number(x.cicloIdx) || 0),
+    cicloHoras: Math.max(2, Number(x.cicloHoras) || 18)
   };
   S.cs.forEach((c, i) => {
     c.id ??= 'c' + Date.now() + i;
@@ -2865,6 +2971,282 @@ const V = {
   return summary + fbar + `<div id="bResults">${res.html}</div>`;
 },
 
+'Planilha'(){
+  if(!S.cs.length){
+    return `<div class="card empty">
+      ${ICONS.grid}
+      <h3>Nenhum concurso para montar a planilha</h3>
+      <p>Adicione um concurso ou escolha um modelo pronto para liberar sua planilha interativa por disciplina.</p>
+      <button class="p" data-v="Concursos">${ICONS.award} Escolher concurso</button>
+    </div>`;
+  }
+  const c = S.cs.find(x => x.id === filters.plConcurso) || foco() || S.cs[0];
+  if(!c) return '';
+  const nRevs = Math.min(5, Math.max(1, Number(S.planRevs) || 1));
+  const byDis = {};
+  c.t.forEach(id => {
+    const t = S.ts[id]; if(!t) return;
+    const d = t.dis || 'Geral';
+    (byDis[d] = byDis[d] || []).push({id, t});
+  });
+  const disNames = Object.keys(byDis);
+  // Aggregate questions logged per topic
+  const qMap = {};
+  (S.log || []).forEach(l => {
+    if(!l || !l.id || !l.q) return;
+    const o = qMap[l.id] || (qMap[l.id] = {q:0, a:0});
+    o.q += Number(l.q) || 0; o.a += Number(l.a) || 0;
+  });
+  const dColors = ['#2f9e44','#d6336c','#f76707','#4d6bff','#9c36b5','#0ca678','#e8590c','#1c7ed6'];
+
+  const head = `<div class="card mb">
+    <div class="between" style="flex-wrap:wrap;gap:10px">
+      <div class="flex" style="gap:10px;flex-wrap:wrap">
+        <select data-f="plConcurso" style="min-width:220px">
+          ${S.cs.map(x => `<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.nome)}</option>`).join('')}
+        </select>
+        <span class="badge blue">${c.t.length} assuntos</span>
+        <span class="badge pur">${disNames.length} disciplinas</span>
+      </div>
+      <div class="flex" style="gap:6px">
+        ${nRevs < 5 ? `<button class="sm p" data-a="plAddRev">+ Revisão ${nRevs+1}</button>` : ''}
+        ${nRevs > 1 ? `<button class="sm g" data-a="plRemRev" title="Ocultar última coluna de revisão">− Rev ${nRevs}</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+
+  const chkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const starSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3-4.57-4.46 6.32-.92z"/></svg>';
+  const cols = 3 + nRevs;
+
+  const tables = disNames.map((dis, dIdx) => {
+    const col = dColors[dIdx % dColors.length];
+    const items = byDis[dis];
+    const open = !plCollapsed[c.id + '|' + dis];
+    const teoDone = items.filter(x => x.t.pTeo || done(x.t)).length;
+    const errDone = items.filter(x => x.t.pErr).length;
+    const revCounts = Array.from({length:nRevs}, (_, ri) => items.filter(x => x.t.pRevs?.[ri]).length);
+    const totalQ = items.reduce((s, x) => s + (qMap[x.id]?.q || 0), 0);
+    const totalA = items.reduce((s, x) => s + (qMap[x.id]?.a || 0), 0);
+    const totalAcc = totalQ ? Math.round(totalA / totalQ * 100) + '%' : '—';
+
+    return `<tr class="pl-dis-hd">
+      <td colspan="${cols}" style="background:color-mix(in srgb,${col} 12%,var(--card))">
+        <button type="button" class="pl-dis-btn" data-a="plToggleDis" data-id="${esc(c.id+'|'+dis)}">
+          <span style="transform:${open?'rotate(90deg)':'none'};display:inline-block;transition:.15s">▸</span>
+          <span class="pl-dot" style="background:${col}"></span>
+          <span>${esc(dis)}</span>
+          <span class="mut" style="margin-left:auto;font-size:12px;font-weight:500">${teoDone}/${items.length} estudados</span>
+        </button>
+      </td>
+    </tr>
+    ${open ? `<tr>
+      <th style="min-width:240px">Meta e assunto</th>
+      <th>Teoria + questões</th>
+      <th style="text-align:center">Caderno de erros</th>
+      ${Array.from({length:nRevs}, (_, ri) => `<th style="text-align:center">Revisão ${ri+1}</th>`).join('')}
+    </tr>
+    ${items.map((item, idx) => {
+      const {id, t} = item;
+      const isTeo = !!(t.pTeo || done(t));
+      const isErr = !!t.pErr;
+      const qd = qMap[id];
+      const qAcc = qd?.q ? Math.round(qd.a / qd.q * 100) : null;
+      const qCls = qAcc === null ? '' : qAcc >= 75 ? 'ok' : qAcc >= 55 ? 'mid' : 'low';
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <span class="pl-meta" style="color:${col}">${idx+1}</span>
+            <button type="button" class="pl-star ${t.prio?'on':''}" data-a="plStar" data-id="${esc(id)}" title="Marcar prioridade">${starSvg}</button>
+            <span style="${t.prio?'font-weight:600':''}">${esc(t.n)}</span>
+          </div>
+        </td>
+        <td>
+          <div class="flex" style="gap:8px;flex-wrap:nowrap">
+            <button type="button" class="pl-chk ${isTeo?'on':''}" data-a="plTogTeo" data-id="${esc(id)}" title="Estudo da teoria">${isTeo?chkSvg:''}</button>
+            <button type="button" class="pl-anotar ${qCls}" data-a="plOpenAnotar" data-id="${esc(id)}">${qAcc!==null?`${qd.a}/${qd.q} (${qAcc}%)`:'Anotar'}</button>
+          </div>
+        </td>
+        <td style="text-align:center">
+          <button type="button" class="pl-chk err ${isErr?'on':''}" data-a="plTogErr" data-id="${esc(id)}" title="Marcar no caderno de erros">${isErr?chkSvg:''}</button>
+        </td>
+        ${Array.from({length:nRevs}, (_, ri) => {
+          const isR = !!(t.pRevs && t.pRevs[ri]);
+          return `<td style="text-align:center">
+            <button type="button" class="pl-chk ${isR?'on':''}" data-a="plTogRev" data-id="${esc(id+'|'+ri)}" title="Revisão ${ri+1}">${isR?chkSvg:''}</button>
+          </td>`;
+        }).join('')}
+      </tr>`;
+    }).join('')}
+    <tr>
+      <td colspan="${cols}"><button class="sm" data-a="plOpenNewRow" data-id="${esc(c.id+'|'+dis)}">+ Minha linha em ${esc(dis)}</button></td>
+    </tr>
+    <tr class="pl-total">
+      <td>Total — ${esc(dis)}</td>
+      <td>${teoDone}/${items.length} · ${totalAcc}</td>
+      <td style="text-align:center">${errDone}/${items.length}</td>
+      ${revCounts.map(cnt => `<td style="text-align:center">${cnt}/${items.length}</td>`).join('')}
+    </tr>` : ''}`;
+  }).join('');
+
+  return head + `<div class="pl-wrap"><table class="pl-tbl"><tbody>${tables || '<tr><td style="padding:20px" class="mut">Este concurso ainda não tem assuntos cadastrados.</td></tr>'}</tbody></table></div>`;
+},
+
+'Ciclo'(){
+  if(!S.cs.length){
+    return `<div class="card empty">
+      ${ICONS.refresh}
+      <h3>Sem concurso para gerar o ciclo</h3>
+      <p>Cadastre ou escolha um concurso para montar automaticamente a ordem ideal das suas matérias.</p>
+      <button class="p" data-v="Concursos">${ICONS.award} Escolher concurso</button>
+    </div>`;
+  }
+  const c = foco() || S.cs[0];
+  const byDis = {};
+  c.t.forEach(id => {
+    const t = S.ts[id]; if(!t) return;
+    const d = t.dis || 'Geral';
+    const o = byDis[d] || (byDis[d] = {dis:d, total:0, done:0, weight:0, q:0, a:0, firstId:id});
+    o.total++; if(done(t)) o.done++;
+    o.weight += Number(c.w?.[id] || 1);
+  });
+  (S.log || []).forEach(l => {
+    const t = S.ts[l.id];
+    if(t && byDis[t.dis]){
+      byDis[t.dis].q += Number(l.q) || 0;
+      byDis[t.dis].a += Number(l.a) || 0;
+    }
+  });
+  const list = Object.values(byDis).map(o => {
+    const acc = o.q ? o.a / o.q : 0.6;
+    const pendRatio = o.total ? (o.total - o.done) / o.total : 1;
+    const score = Math.max(0.5, (o.weight / Math.max(1, o.total)) * (1.5 - acc) * (0.6 + pendRatio));
+    return {...o, accPct: o.q ? Math.round(acc * 100) : null, score};
+  }).sort((x, y) => y.score - x.score);
+
+  const sumScore = list.reduce((s, x) => s + x.score, 0) || 1;
+  const wkH = Math.max(2, Number(S.cicloHoras) || 18);
+  const blocks = list.map(x => ({...x, mins: Math.max(30, Math.round((x.score / sumScore) * wkH * 60 / 15) * 15)}));
+  const curIdx = blocks.length ? ((Number(S.cicloIdx) || 0) % blocks.length) : 0;
+  const cur = blocks[curIdx];
+
+  return `${cur ? `<div class="cyc-hero">
+    <div>
+      <div class="badge blue mb" style="margin-bottom:6px">Próxima matéria do seu ciclo • ${esc(c.nome)}</div>
+      <h2 style="margin:0;font-size:22px">${esc(cur.dis)}</h2>
+      <p class="mut" style="margin:4px 0 0;font-size:13px">Bloco sugerido: <b>${hrs(cur.mins)}</b> • ${cur.done}/${cur.total} concluídos${cur.accPct!==null?` • Acerto: ${cur.accPct}%`:''}</p>
+    </div>
+    <div class="flex" style="gap:8px">
+      <button class="p" data-a="goReg" data-id="${esc(cur.firstId)}">${ICONS.play} Estudar agora</button>
+      <button data-a="cicloNext" data-id="${blocks.length}">${ICONS.check} Concluir rodada</button>
+    </div>
+  </div>` : ''}
+  <div class="card mb">
+    <div class="between" style="flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">${ICONS.refresh} Ordem do Ciclo Automático</h2>
+      <div class="flex" style="gap:8px">
+        <label class="mut" style="font-size:12.5px">Horas/semana:
+          <input id="cycHours" type="number" min="2" max="80" value="${wkH}" style="width:74px;margin-left:4px">
+        </label>
+        <button class="sm p" data-a="cicloSaveH">Recalcular</button>
+        <button class="sm g" data-a="cicloReset">Reiniciar</button>
+      </div>
+    </div>
+    <p class="mut" style="font-size:12.5px;margin:8px 0 14px">Disciplinas com <b>maior peso no edital</b> e <b>menor taxa de acerto/progresso</b> recebem mais tempo automaticamente.</p>
+    ${blocks.map((b, idx) => `<div class="cyc-item ${idx===curIdx?'cur':''}">
+      <span class="cyc-idx">${idx+1}</span>
+      <div style="flex:1">
+        <b>${esc(b.dis)}</b>
+        <div class="mut" style="font-size:12px">${b.done}/${b.total} assuntos • ${b.accPct!==null?`Acerto: ${b.accPct}%`:'Sem questões ainda'}</div>
+      </div>
+      <span class="badge ${idx===curIdx?'blue':''}">${hrs(b.mins)}</span>
+      <button class="sm" data-a="goReg" data-id="${esc(b.firstId)}">Ir</button>
+    </div>`).join('')}
+  </div>`;
+},
+
+'Simulados'(){
+  const sims = S.simulados || [];
+  const reds = S.redacoes || [];
+  const avgSim = sims.length ? Math.round(sims.reduce((s, x) => s + (Number(x.pct)||0), 0) / sims.length) : null;
+  const bestSim = sims.length ? Math.max(...sims.map(x => Number(x.pct)||0)) : null;
+  const avgRed = reds.length ? (reds.reduce((s, x) => s + (Number(x.nota)||0), 0) / reds.length).toFixed(1) : null;
+
+  const chartSvg = (pts, labelKey) => {
+    if(pts.length < 2) return '<p class="mut" style="font-size:12.5px">Registre pelo menos 2 itens para ver o gráfico de evolução.</p>';
+    const w = 640, h = 150, pad = 28;
+    const maxV = Math.max(100, ...pts.map(p => p.v));
+    const stepX = (w - pad * 2) / (pts.length - 1);
+    const coords = pts.map((p, i) => ({x: pad + i * stepX, y: h - pad - (p.v / maxV) * (h - pad * 2), ...p}));
+    const poly = coords.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    return `<svg viewBox="0 0 ${w} ${h}" class="svg-chart">
+      <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--line)" stroke-width="1"/>
+      <polyline points="${poly}" fill="none" stroke="var(--cy)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${coords.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/>
+        <text x="${p.x}" y="${p.y-9}" text-anchor="middle" fill="var(--tx)" font-size="11" font-weight="700">${p.lbl}</text>`).join('')}
+    </svg>`;
+  };
+
+  return `<div class="grid g-3 mb">
+    <div class="kpi"><div class="kpi-top"><span class="kpi-lbl">Simulados Feitos</span><span class="kpi-ico">${ICONS.clipboard}</span></div><div class="kpi-val">${sims.length}</div><span class="kpi-sub">Melhor marca: ${bestSim!==null?bestSim+'%':'—'}</span></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-lbl">Média em Simulados</span><span class="kpi-ico" style="color:var(--green)">${ICONS.chart}</span></div><div class="kpi-val">${avgSim!==null?avgSim+'%':'—'}</div><span class="kpi-sub">Evolução consolidada</span></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-lbl">Redações Feitas</span><span class="kpi-ico" style="color:var(--pur)">${ICONS.edit}</span></div><div class="kpi-val">${reds.length}</div><span class="kpi-sub">Nota média: ${avgRed!==null?avgRed:'—'}</span></div>
+  </div>
+  <div class="tabs mb">
+    <button class="tab ${simTab==='sim'?'on':''}" data-a="setSimTab" data-id="sim">Simulados (${sims.length})</button>
+    <button class="tab ${simTab==='red'?'on':''}" data-a="setSimTab" data-id="red">Redações (${reds.length})</button>
+  </div>
+  ${simTab === 'sim' ? `
+    <div class="card mb">
+      <div class="card-head">
+        <h2>${ICONS.chart} Evolução dos Simulados</h2>
+        <button class="p sm" data-a="openSimModal">${ICONS.plus} Registrar simulado</button>
+      </div>
+      ${chartSvg(sims.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x => ({v:Number(x.pct)||0, lbl:(x.pct||0)+'%'})))}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Histórico de Simulados</h2><span class="badge">${sims.length}</span></div>
+      ${sims.length ? `<div class="tbl-wrap"><table>
+        <thead><tr><th>Data</th><th>Simulado</th><th>Acertos</th><th>Nota</th><th></th></tr></thead>
+        <tbody>${sims.slice().reverse().map((x, idx) => {
+          const oi = sims.length - 1 - idx;
+          return `<tr>
+            <td>${br(x.d)}</td>
+            <td><b>${esc(x.nome)}</b><div class="dim" style="font-size:11px">${esc(x.obs||'')}</div></td>
+            <td>${x.a}/${x.q} <span class="badge ${x.pct>=75?'green':x.pct>=60?'amber':'red'}">${x.pct}%</span></td>
+            <td>${esc(x.nota||'—')}</td>
+            <td style="text-align:right"><button class="sm dng" data-a="delSim" data-id="${oi}">${ICONS.trash}</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>` : '<p class="mut">Nenhum simulado registrado ainda. Clique em "Registrar simulado".</p>'}
+    </div>
+  ` : `
+    <div class="card mb">
+      <div class="card-head">
+        <h2>${ICONS.edit} Evolução das Redações</h2>
+        <button class="p sm" data-a="openRedModal">${ICONS.plus} Registrar redação</button>
+      </div>
+      ${chartSvg(reds.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x => ({v:x.max?Math.round((x.nota/x.max)*100):0, lbl:String(x.nota)})))}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Histórico de Redações</h2><span class="badge">${reds.length}</span></div>
+      ${reds.length ? `<div class="tbl-wrap"><table>
+        <thead><tr><th>Data</th><th>Tema</th><th>Banca</th><th>Nota</th><th></th></tr></thead>
+        <tbody>${reds.slice().reverse().map((x, idx) => {
+          const oi = reds.length - 1 - idx;
+          return `<tr>
+            <td>${br(x.d)}</td>
+            <td><b>${esc(x.tema)}</b><div class="dim" style="font-size:11px">${esc(x.obs||'')}</div></td>
+            <td><span class="badge">${esc(x.banca||'—')}</span></td>
+            <td><b>${x.nota}</b> / ${x.max||10}</td>
+            <td style="text-align:right"><button class="sm dng" data-a="delRed" data-id="${oi}">${ICONS.trash}</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>` : '<p class="mut">Nenhuma redação registrada ainda. Clique em "Registrar redação".</p>'}
+    </div>
+  `}`;
+},
+
 'Registrar'(){
   const ids = union();
   if(!ids.length){
@@ -3068,7 +3450,10 @@ const V = {
   const simCard = `<div class="card">
     <div class="card-head">
       <h2>${ICONS.target} Simulador Global de Ritmo</h2>
-      <span class="badge pur">${saved} assunto(s) economizados por interseção</span>
+      <div class="flex" style="gap:8px;flex-wrap:wrap">
+        <span class="badge pur">${saved} assunto(s) economizados por interseção</span>
+        <button class="sm" data-a="printReport">${ICONS.printer} Imprimir / PDF</button>
+      </div>
     </div>
     <div class="flex mb">
       ${[2,3,4,5,6,8].map(n => `<button class="chip ${sim===n?'on':''}" data-a="setSim" data-id="${n}">${n}/dia → ${br(forecast(all,n,ds,day()).end)}</button>`).join('')}
@@ -3248,7 +3633,7 @@ const V = {
   </div>
   <div class="between mut" style="font-size:12px;padding:6px 4px 0">
     <span><b>SUA APROVAÇÃO</b> v${APP_VERSION} • Dados isolados por conta com segurança em nuvem</span>
-    <button type="button" class="sm g" style="border:0;padding:2px 6px" data-a="openLegal">Termos e Privacidade</button>
+    <span><a href="landing.html" style="font-size:12px;margin-right:10px">Ver página de planos</a><button type="button" class="sm g" style="border:0;padding:2px 6px" data-a="openLegal">Termos e Privacidade</button></span>
   </div>`;
 }
 };
@@ -3584,7 +3969,7 @@ function renderAuthGate(){
       <p class="mut" style="text-align:center;margin:0 0 20px;font-size:13px">O acesso ao painel é liberado mediante aprovação. Assim que sua conta for autorizada, clique em <b>Verificar liberação</b>.</p>
       <button class="p" style="width:100%;margin-bottom:8px" data-a="checkApproval">${ICONS.check} Verificar liberação</button>
       <button class="g" style="width:100%" data-a="authSignOut">Sair da conta</button>
-      <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></div>
+      <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><span><a href="landing.html" style="font-size:11.5px;margin-right:8px;color:var(--cy)">Planos</a><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></span></div>
     </div>`;
     return true;
   }
@@ -3594,7 +3979,7 @@ function renderAuthGate(){
       <div style="text-align:center;margin-bottom:16px"><span class="badge red">${ICONS.x} Acesso suspenso</span></div>
       <p style="text-align:center;margin:0 0 20px;font-size:13.5px">O acesso da conta <b>${esc(cloud.user.email)}</b> está suspenso. Caso acredite que seja um engano, entre em contato com o suporte.</p>
       <button class="dng" style="width:100%" data-a="authSignOut">Sair da conta</button>
-      <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></div>
+      <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><span><a href="landing.html" style="font-size:11.5px;margin-right:8px;color:var(--cy)">Planos</a><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></span></div>
     </div>`;
     return true;
   }
@@ -3606,7 +3991,7 @@ function renderAuthGate(){
       <p class="mut" style="text-align:center;margin:0 0 20px;font-size:13px">Renove seu plano para reativar seu painel. Assim que for renovado, clique em <b>Verificar renovação</b>.</p>
       <button class="p" style="width:100%;margin-bottom:8px" data-a="checkApproval">${ICONS.check} Verificar renovação</button>
       <button class="g" style="width:100%" data-a="authSignOut">Sair da conta</button>
-      <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></div>
+      <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><span><a href="landing.html" style="font-size:11.5px;margin-right:8px;color:var(--cy)">Planos</a><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></span></div>
     </div>`;
     return true;
   }
@@ -3635,7 +4020,7 @@ function renderAuthGate(){
       <div>${ICONS.layers}<span>Editais<br>conectados</span></div>
       <div>${ICONS.repeat}<span>Revisão<br>espaçada</span></div>
     </div>
-    <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></div>
+    <div class="auth-foot"><span>SUA APROVAÇÃO v${APP_VERSION}</span><span><a href="landing.html" style="font-size:11.5px;margin-right:8px;color:var(--cy)">Planos</a><button type="button" class="sm g" style="border:0;padding:2px 4px" data-a="openLegal">Termos e Privacidade</button></span></div>
   </div>`;
   return true;
 }
@@ -3687,7 +4072,9 @@ function render(){
       <button class="icon-btn" data-a="toggleTheme" title="Alternar tema">${S.theme==='dark'?ICONS.sun:ICONS.moon}</button>
     </div>`;
 
-  $('#app').innerHTML = V[view]();
+  const printHd = `<div class="print-head"><strong>SUA APROVAÇÃO — Relatório de Desempenho</strong><br><span style="font-size:11px">Gerado em ${br(day())} • ${esc(curNav.label)}</span></div>`;
+  $('#app').innerHTML = printHd + V[view]();
+  renderUpdBanner();
   renderModal();
   tick();
 }
@@ -4190,6 +4577,139 @@ const A = {
   revOk(id){ reviewTopic(S.ts[id], day(), false); save(); render(); toast('Revisão agendada para o próximo intervalo!', 'ok'); },
   revReset(id){ reviewTopic(S.ts[id], day(), true); save(); render(); toast('Assunto voltará para revisão amanhã (1d).', 'info'); },
   clearErrFilters(){ filters.errConcurso = ''; filters.errDis = ''; render(); },
+  printReport(){ window.print(); },
+  async applySwUpdate(){
+    if(!waitingSw) return;
+    toast('Salvando seus dados com segurança antes de atualizar…', 'info');
+    try {
+      if(cloud.user && isApproved()) await pushToCloud(true);
+    } catch(e){}
+    waitingSw.postMessage({type:'SKIP_WAITING'});
+  },
+  dismissSwUpdate(){ waitingSw = null; renderUpdBanner(); },
+  plToggleDis(k){ plCollapsed[k] = !plCollapsed[k]; render(); },
+  plAddRev(){ S.planRevs = Math.min(5, (Number(S.planRevs)||1) + 1); save(); render(); toast(`Coluna Revisão ${S.planRevs} adicionada!`, 'ok'); },
+  plRemRev(){ S.planRevs = Math.max(1, (Number(S.planRevs)||1) - 1); save(); render(); },
+  plStar(id){ const t = S.ts[id]; if(!t) return; t.prio = !t.prio; save(); render(); },
+  plTogTeo(id){
+    const t = S.ts[id]; if(!t) return;
+    const nxt = !(t.pTeo || done(t));
+    t.pTeo = nxt;
+    if(nxt){ t.m = Math.max(S.masteryMin || 70, t.m || 0); reviewTopic(t, day()); }
+    else if(t.m >= (S.masteryMin || 70)){ t.m = 0; }
+    save(); render();
+  },
+  plTogErr(id){ const t = S.ts[id]; if(!t) return; t.pErr = !t.pErr; save(); render(); },
+  plTogRev(payload){
+    const [id, riStr] = String(payload||'').split('|');
+    const t = S.ts[id]; if(!t) return;
+    const ri = Number(riStr);
+    t.pRevs = Array.isArray(t.pRevs) ? t.pRevs : [];
+    t.pRevs[ri] = !t.pRevs[ri];
+    if(t.pRevs[ri]) reviewTopic(t, day(), false);
+    save(); render();
+  },
+  plOpenAnotar(id){
+    const t = S.ts[id]; if(!t) return;
+    modal = {
+      title:'Anotar questões — ' + t.n.slice(0, 36),
+      body:`<div class="grid g-3 mb">
+        <label class="field">Questões<input id="plQ" type="number" min="1" value="10"></label>
+        <label class="field">Acertos<input id="plA" type="number" min="0" value="8"></label>
+        <label class="field">Tempo (min)<input id="plM" type="number" min="1" value="20"></label>
+      </div>
+      <label class="field">Anotação (opcional)<input id="plN" placeholder="Ex.: errei exceções do art. 5º"></label>`,
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="plSaveAnotar" data-id="${esc(id)}">${ICONS.check} Salvar</button>`
+    };
+    renderModal();
+  },
+  plSaveAnotar(id){
+    const t = S.ts[id]; if(!t) return;
+    const q = Math.max(0, +val('plQ') || 0);
+    const a = Math.min(q, Math.max(0, +val('plA') || 0));
+    const min = Math.max(1, +val('plM') || 20);
+    if(!q){ toast('Informe pelo menos 1 questão.', 'err'); return; }
+    S.log.push({id, d:day(), min, q, a, tipo:'Questões', note:val('plN')});
+    t.m = Math.max(t.m || 0, Math.round(a / q * 100));
+    reviewTopic(t, day());
+    modal = null; save(); render();
+    toast(`Anotado: ${a}/${q} (${Math.round(a/q*100)}%)!`, 'ok');
+  },
+  plOpenNewRow(payload){
+    const [cid, dis] = String(payload||'').split('|');
+    modal = {
+      title:'Nova linha em ' + dis,
+      body:`<label class="field">Nome do assunto<input id="plNewN" placeholder="Ex.: Jurisprudência selecionada"></label>`,
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="plSaveNewRow" data-id="${esc(cid+'|'+dis)}">Adicionar</button>`
+    };
+    renderModal();
+    setTimeout(() => $('#plNewN')?.focus(), 50);
+  },
+  plSaveNewRow(payload){
+    const [cid, dis] = String(payload||'').split('|');
+    const c = S.cs.find(x => x.id === cid);
+    const n = val('plNewN');
+    if(!c || !n){ toast('Informe o nome do assunto.', 'err'); return; }
+    put(c, dis, n, '', 1);
+    modal = null; save(); render();
+    toast('Linha adicionada!', 'ok');
+  },
+  cicloNext(len){ S.cicloIdx = ((Number(S.cicloIdx)||0) + 1) % Math.max(1, Number(len)||1); save(); render(); toast('Rodada concluída! Próxima matéria destacada.', 'ok'); },
+  cicloReset(){ S.cicloIdx = 0; save(); render(); },
+  cicloSaveH(){ S.cicloHoras = Math.min(80, Math.max(2, +val('cycHours') || 18)); save(); render(); toast('Ciclo recalculado!', 'ok'); },
+  setSimTab(t){ simTab = t; render(); },
+  openSimModal(){
+    modal = {
+      title:'Registrar simulado',
+      body:`<label class="field mb">Nome do simulado<input id="smNome" placeholder="Ex.: Simulado 01 TRT-23 FCC"></label>
+        <div class="grid g-3 mb">
+          <label class="field">Data<input id="smData" type="date" value="${day()}"></label>
+          <label class="field">Questões<input id="smQ" type="number" min="1" value="60"></label>
+          <label class="field">Acertos<input id="smA" type="number" min="0" value="45"></label>
+        </div>
+        <div class="grid g-2">
+          <label class="field">Nota (opcional)<input id="smNota" placeholder="Ex.: 7,5 ou 42 líq."></label>
+          <label class="field">Observação<input id="smObs" placeholder="Ex.: melhorar DT e RLM"></label>
+        </div>`,
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="saveSim">Salvar simulado</button>`
+    };
+    renderModal();
+  },
+  saveSim(){
+    const nome = val('smNome');
+    const q = Math.max(1, +val('smQ') || 0);
+    const a = Math.min(q, Math.max(0, +val('smA') || 0));
+    if(!nome){ toast('Informe o nome do simulado.', 'err'); return; }
+    S.simulados = Array.isArray(S.simulados) ? S.simulados : [];
+    S.simulados.push({d:val('smData')||day(), nome, q, a, pct:Math.round(a/q*100), nota:val('smNota'), obs:val('smObs')});
+    modal = null; save(); render(); toast('Simulado registrado!', 'ok');
+  },
+  delSim(i){ S.simulados.splice(+i, 1); save(); render(); toast('Simulado removido.', 'info'); },
+  openRedModal(){
+    modal = {
+      title:'Registrar redação',
+      body:`<label class="field mb">Tema<input id="rdTema" placeholder="Ex.: Trabalho decente e inclusão digital"></label>
+        <div class="grid g-3 mb">
+          <label class="field">Data<input id="rdData" type="date" value="${day()}"></label>
+          <label class="field">Nota<input id="rdNota" type="number" step="0.1" min="0" value="8.5"></label>
+          <label class="field">Nota máx.<input id="rdMax" type="number" step="0.1" min="1" value="10"></label>
+        </div>
+        <div class="grid g-2">
+          <label class="field">Banca<input id="rdBanca" placeholder="Ex.: FCC / FGV"></label>
+          <label class="field">Feedback / pontos a melhorar<input id="rdObs" placeholder="Ex.: melhorar conclusão"></label>
+        </div>`,
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="saveRed">Salvar redação</button>`
+    };
+    renderModal();
+  },
+  saveRed(){
+    const tema = val('rdTema');
+    if(!tema){ toast('Informe o tema da redação.', 'err'); return; }
+    S.redacoes = Array.isArray(S.redacoes) ? S.redacoes : [];
+    S.redacoes.push({d:val('rdData')||day(), tema, nota:+val('rdNota')||0, max:+val('rdMax')||10, banca:val('rdBanca'), obs:val('rdObs')});
+    modal = null; save(); render(); toast('Redação registrada!', 'ok');
+  },
+  delRed(i){ S.redacoes.splice(+i, 1); save(); render(); toast('Redação removida.', 'info'); },
   dlErrorsCsv(){
     const rows = window._lastErrRows || [];
     if(!rows.length){ toast('Nenhum erro para exportar.', 'info'); return; }
@@ -4247,7 +4767,7 @@ const A = {
     toast('Relatório .csv exportado!', 'ok');
   },
   askReset(){ openConfirmModal('Zerar todos os dados', 'Isso apagará permanentemente todos os concursos, assuntos e histórico de estudos deste navegador. Recomendamos baixar um backup antes.', 'resetAll'); },
-  resetAll(){ S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:S.theme, foco:null, customAreas:[], customBancas:[]}; modal = null; save(); render(); toast('Dados zerados.', 'info'); }
+  resetAll(){ S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:S.theme, foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18}; modal = null; save(); render(); toast('Dados zerados.', 'info'); }
 };
 
 /* ==================== EVENTOS ==================== */
@@ -4413,9 +4933,40 @@ document.addEventListener('keydown', e => {
 CATALOGO.forEach(getTplMeta);
 render();
 initCloudAuth();
+function renderUpdBanner(){
+  let el = document.getElementById('updBanner');
+  if(!waitingSw){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'updBanner';
+    el.className = 'upd-banner no-print';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<span><b>Nova versão disponível!</b> Seus dados salvos não são apagados.</span>
+    <button class="p sm" data-a="applySwUpdate">Atualizar agora</button>
+    <button class="g sm" data-a="dismissSwUpdate">Depois</button>`;
+}
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      if(reg.waiting){ waitingSw = reg.waiting; renderUpdBanner(); }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', () => {
+          if(nw.state === 'installed' && navigator.serviceWorker.controller){
+            waitingSw = nw;
+            renderUpdBanner();
+          }
+        });
+      });
+    }).catch(() => {});
   });
 }
 </script>

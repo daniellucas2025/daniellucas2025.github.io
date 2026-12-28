@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sua-aprovacao-v1';
+const CACHE_NAME = 'sua-aprovacao-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -11,15 +11,25 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(STATIC_ASSETS))
-      .then(() => self.skipWaiting())
   );
+  // IMPORTANTE: não chamamos skipWaiting() automaticamente aqui.
+  // A nova versão aguarda o clique do aluno em "Atualizar agora"
+  // para que o app salve tudo na nuvem antes de recarregar.
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+        // Remove apenas caches antigos de arquivos do app (index/ícones).
+        // NUNCA altera localStorage, sessão ou dados do aluno no Supabase.
+        keys.filter(k => k !== CACHE_NAME && k.startsWith('sua-aprovacao-')).map(k => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -30,12 +40,10 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Nunca faz cache de chamadas ao Supabase ou APIs externas
   if (url.origin !== self.location.origin) return;
 
-  // HTML / navegação: tenta rede primeiro para sempre entregar atualizações,
-  // e usa o cache automaticamente se estiver offline.
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/sua-aprovacao/') {
+  // Ignora landing.html da regra de fallback do app principal
+  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/sua-aprovacao/') {
     event.respondWith(
       fetch(req)
         .then(res => {
@@ -48,7 +56,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Ícones e manifest: cache primeiro (carregamento instantâneo)
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(res => {
       const copy = res.clone();

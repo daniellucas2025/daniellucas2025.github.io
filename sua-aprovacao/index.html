@@ -671,7 +671,7 @@ let filters = {
   tplArea:'', tplSearch:'',
   bSearch:'', bConcurso:'', bArea:'', bBanca:'', bDis:'', bStatus:'',
   errConcurso:'', errDis:'',
-  plConcurso:'',
+  plConcurso:'', plSearch:'', plMode:'all',
   regTopic:''
 };
 
@@ -2999,8 +2999,10 @@ const V = {
   });
   const dColors = ['#2f9e44','#d6336c','#f76707','#4d6bff','#9c36b5','#0ca678','#e8590c','#1c7ed6'];
 
+  const plQ = norm(filters.plSearch || '');
+  const plMode = filters.plMode || 'all';
   const head = `<div class="card mb">
-    <div class="between" style="flex-wrap:wrap;gap:10px">
+    <div class="between" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
       <div class="flex" style="gap:10px;flex-wrap:wrap">
         <select data-f="plConcurso" style="min-width:220px">
           ${S.cs.map(x => `<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.nome)}</option>`).join('')}
@@ -3013,6 +3015,13 @@ const V = {
         ${nRevs > 1 ? `<button class="sm g" data-a="plRemRev" title="Ocultar última coluna de revisão">− Rev ${nRevs}</button>` : ''}
       </div>
     </div>
+    <div class="flex" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="search" data-f="plSearch" value="${esc(filters.plSearch||'')}" placeholder="Buscar assunto ou disciplina na planilha…" style="flex:1;min-width:200px">
+      <button class="chip ${plMode==='all'?'on':''}" data-a="plSetMode" data-id="all">Todos</button>
+      <button class="chip ${plMode==='pend'?'on':''}" data-a="plSetMode" data-id="pend">Pendentes</button>
+      <button class="chip ${plMode==='prio'?'on':''}" data-a="plSetMode" data-id="prio">★ Prioritários</button>
+      <button class="chip ${plMode==='err'?'on':''}" data-a="plSetMode" data-id="err">Caderno de erros</button>
+    </div>
   </div>`;
 
   const chkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -3021,7 +3030,15 @@ const V = {
 
   const tables = disNames.map((dis, dIdx) => {
     const col = dColors[dIdx % dColors.length];
-    const items = byDis[dis];
+    const rawItems = byDis[dis];
+    const items = rawItems.filter(({t}) => {
+      if(plMode === 'pend' && (t.pTeo || done(t))) return false;
+      if(plMode === 'prio' && !t.prio) return false;
+      if(plMode === 'err' && !t.pErr) return false;
+      if(plQ && !norm(dis + ' ' + t.n).includes(plQ)) return false;
+      return true;
+    });
+    if(!items.length) return '';
     const open = !plCollapsed[c.id + '|' + dis];
     const teoDone = items.filter(x => x.t.pTeo || done(x.t)).length;
     const errDone = items.filter(x => x.t.pErr).length;
@@ -3134,7 +3151,7 @@ const V = {
     <div>
       <div class="badge blue mb" style="margin-bottom:6px">Próxima matéria do seu ciclo • ${esc(c.nome)}</div>
       <h2 style="margin:0;font-size:22px">${esc(cur.dis)}</h2>
-      <p class="mut" style="margin:4px 0 0;font-size:13px">Bloco sugerido: <b>${hrs(cur.mins)}</b> • ${cur.done}/${cur.total} concluídos${cur.accPct!==null?` • Acerto: ${cur.accPct}%`:''}</p>
+      <p class="mut" style="margin:4px 0 0;font-size:13px">Bloco sugerido: <b>${hrs(cur.mins)}</b> • Meta: <b>~${Math.max(10, Math.round(cur.mins / 3))} questões</b> • ${cur.done}/${cur.total} concluídos${cur.accPct!==null?` • Acerto: ${cur.accPct}%`:''}</p>
     </div>
     <div class="flex" style="gap:8px">
       <button class="p" data-a="goReg" data-id="${esc(cur.firstId)}">${ICONS.play} Estudar agora</button>
@@ -3157,7 +3174,7 @@ const V = {
       <span class="cyc-idx">${idx+1}</span>
       <div style="flex:1">
         <b>${esc(b.dis)}</b>
-        <div class="mut" style="font-size:12px">${b.done}/${b.total} assuntos • ${b.accPct!==null?`Acerto: ${b.accPct}%`:'Sem questões ainda'}</div>
+        <div class="mut" style="font-size:12px">${b.done}/${b.total} assuntos • Meta: ~${Math.max(10, Math.round(b.mins / 3))}q • ${b.accPct!==null?`Acerto: ${b.accPct}%`:'Sem questões ainda'}</div>
       </div>
       <span class="badge ${idx===curIdx?'blue':''}">${hrs(b.mins)}</span>
       <button class="sm" data-a="goReg" data-id="${esc(b.firstId)}">Ir</button>
@@ -3215,7 +3232,7 @@ const V = {
             <td><b>${esc(x.nome)}</b><div class="dim" style="font-size:11px">${esc(x.obs||'')}</div></td>
             <td>${x.a}/${x.q} <span class="badge ${x.pct>=75?'green':x.pct>=60?'amber':'red'}">${x.pct}%</span></td>
             <td>${esc(x.nota||'—')}</td>
-            <td style="text-align:right"><button class="sm dng" data-a="delSim" data-id="${oi}">${ICONS.trash}</button></td>
+            <td style="text-align:right"><div class="flex" style="justify-content:flex-end;gap:4px"><button class="sm" data-a="editSim" data-id="${oi}" title="Editar">${ICONS.edit}</button><button class="sm dng" data-a="delSim" data-id="${oi}" title="Excluir">${ICONS.trash}</button></div></td>
           </tr>`;
         }).join('')}</tbody>
       </table></div>` : '<p class="mut">Nenhum simulado registrado ainda. Clique em "Registrar simulado".</p>'}
@@ -3239,7 +3256,7 @@ const V = {
             <td><b>${esc(x.tema)}</b><div class="dim" style="font-size:11px">${esc(x.obs||'')}</div></td>
             <td><span class="badge">${esc(x.banca||'—')}</span></td>
             <td><b>${x.nota}</b> / ${x.max||10}</td>
-            <td style="text-align:right"><button class="sm dng" data-a="delRed" data-id="${oi}">${ICONS.trash}</button></td>
+            <td style="text-align:right"><div class="flex" style="justify-content:flex-end;gap:4px"><button class="sm" data-a="editRed" data-id="${oi}" title="Editar">${ICONS.edit}</button><button class="sm dng" data-a="delRed" data-id="${oi}" title="Excluir">${ICONS.trash}</button></div></td>
           </tr>`;
         }).join('')}</tbody>
       </table></div>` : '<p class="mut">Nenhuma redação registrada ainda. Clique em "Registrar redação".</p>'}
@@ -4588,6 +4605,7 @@ const A = {
   },
   dismissSwUpdate(){ waitingSw = null; renderUpdBanner(); },
   plToggleDis(k){ plCollapsed[k] = !plCollapsed[k]; render(); },
+  plSetMode(m){ filters.plMode = m || 'all'; render(); },
   plAddRev(){ S.planRevs = Math.min(5, (Number(S.planRevs)||1) + 1); save(); render(); toast(`Coluna Revisão ${S.planRevs} adicionada!`, 'ok'); },
   plRemRev(){ S.planRevs = Math.max(1, (Number(S.planRevs)||1) - 1); save(); render(); },
   plStar(id){ const t = S.ts[id]; if(!t) return; t.prio = !t.prio; save(); render(); },
@@ -4658,56 +4676,66 @@ const A = {
   cicloReset(){ S.cicloIdx = 0; save(); render(); },
   cicloSaveH(){ S.cicloHoras = Math.min(80, Math.max(2, +val('cycHours') || 18)); save(); render(); toast('Ciclo recalculado!', 'ok'); },
   setSimTab(t){ simTab = t; render(); },
-  openSimModal(){
+  openSimModal(idx=''){
+    const isEdit = idx !== '' && idx !== undefined && S.simulados?.[+idx];
+    const x = isEdit ? S.simulados[+idx] : {d:day(), nome:'', q:60, a:45, nota:'', obs:''};
     modal = {
-      title:'Registrar simulado',
-      body:`<label class="field mb">Nome do simulado<input id="smNome" placeholder="Ex.: Simulado 01 TRT-23 FCC"></label>
+      title: isEdit ? 'Editar simulado' : 'Registrar simulado',
+      body:`<label class="field mb">Nome do simulado<input id="smNome" value="${esc(x.nome)}" placeholder="Ex.: Simulado 01 TRT-23 FCC"></label>
         <div class="grid g-3 mb">
-          <label class="field">Data<input id="smData" type="date" value="${day()}"></label>
-          <label class="field">Questões<input id="smQ" type="number" min="1" value="60"></label>
-          <label class="field">Acertos<input id="smA" type="number" min="0" value="45"></label>
+          <label class="field">Data<input id="smData" type="date" value="${esc(x.d||day())}"></label>
+          <label class="field">Questões<input id="smQ" type="number" min="1" value="${x.q||60}"></label>
+          <label class="field">Acertos<input id="smA" type="number" min="0" value="${x.a||0}"></label>
         </div>
         <div class="grid g-2">
-          <label class="field">Nota (opcional)<input id="smNota" placeholder="Ex.: 7,5 ou 42 líq."></label>
-          <label class="field">Observação<input id="smObs" placeholder="Ex.: melhorar DT e RLM"></label>
+          <label class="field">Nota (opcional)<input id="smNota" value="${esc(x.nota||'')}" placeholder="Ex.: 7,5 ou 42 líq."></label>
+          <label class="field">Observação<input id="smObs" value="${esc(x.obs||'')}" placeholder="Ex.: melhorar DT e RLM"></label>
         </div>`,
-      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="saveSim">Salvar simulado</button>`
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="saveSim" data-id="${isEdit?idx:''}">Salvar simulado</button>`
     };
     renderModal();
   },
-  saveSim(){
+  editSim(idx){ A.openSimModal(idx); },
+  saveSim(idx=''){
     const nome = val('smNome');
     const q = Math.max(1, +val('smQ') || 0);
     const a = Math.min(q, Math.max(0, +val('smA') || 0));
     if(!nome){ toast('Informe o nome do simulado.', 'err'); return; }
     S.simulados = Array.isArray(S.simulados) ? S.simulados : [];
-    S.simulados.push({d:val('smData')||day(), nome, q, a, pct:Math.round(a/q*100), nota:val('smNota'), obs:val('smObs')});
-    modal = null; save(); render(); toast('Simulado registrado!', 'ok');
+    const obj = {d:val('smData')||day(), nome, q, a, pct:Math.round(a/q*100), nota:val('smNota'), obs:val('smObs')};
+    if(idx !== '' && idx !== undefined && S.simulados[+idx]) S.simulados[+idx] = obj;
+    else S.simulados.push(obj);
+    modal = null; save(); render(); toast(idx!==''&&idx!==undefined?'Simulado atualizado!':'Simulado registrado!', 'ok');
   },
   delSim(i){ S.simulados.splice(+i, 1); save(); render(); toast('Simulado removido.', 'info'); },
-  openRedModal(){
+  openRedModal(idx=''){
+    const isEdit = idx !== '' && idx !== undefined && S.redacoes?.[+idx];
+    const x = isEdit ? S.redacoes[+idx] : {d:day(), tema:'', nota:8.5, max:10, banca:'', obs:''};
     modal = {
-      title:'Registrar redação',
-      body:`<label class="field mb">Tema<input id="rdTema" placeholder="Ex.: Trabalho decente e inclusão digital"></label>
+      title: isEdit ? 'Editar redação' : 'Registrar redação',
+      body:`<label class="field mb">Tema<input id="rdTema" value="${esc(x.tema)}" placeholder="Ex.: Trabalho decente e inclusão digital"></label>
         <div class="grid g-3 mb">
-          <label class="field">Data<input id="rdData" type="date" value="${day()}"></label>
-          <label class="field">Nota<input id="rdNota" type="number" step="0.1" min="0" value="8.5"></label>
-          <label class="field">Nota máx.<input id="rdMax" type="number" step="0.1" min="1" value="10"></label>
+          <label class="field">Data<input id="rdData" type="date" value="${esc(x.d||day())}"></label>
+          <label class="field">Nota<input id="rdNota" type="number" step="0.1" min="0" value="${x.nota??8.5}"></label>
+          <label class="field">Nota máx.<input id="rdMax" type="number" step="0.1" min="1" value="${x.max||10}"></label>
         </div>
         <div class="grid g-2">
-          <label class="field">Banca<input id="rdBanca" placeholder="Ex.: FCC / FGV"></label>
-          <label class="field">Feedback / pontos a melhorar<input id="rdObs" placeholder="Ex.: melhorar conclusão"></label>
+          <label class="field">Banca<input id="rdBanca" value="${esc(x.banca||'')}" placeholder="Ex.: FCC / FGV"></label>
+          <label class="field">Feedback / pontos a melhorar<input id="rdObs" value="${esc(x.obs||'')}" placeholder="Ex.: melhorar conclusão"></label>
         </div>`,
-      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="saveRed">Salvar redação</button>`
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="saveRed" data-id="${isEdit?idx:''}">Salvar redação</button>`
     };
     renderModal();
   },
-  saveRed(){
+  editRed(idx){ A.openRedModal(idx); },
+  saveRed(idx=''){
     const tema = val('rdTema');
     if(!tema){ toast('Informe o tema da redação.', 'err'); return; }
     S.redacoes = Array.isArray(S.redacoes) ? S.redacoes : [];
-    S.redacoes.push({d:val('rdData')||day(), tema, nota:+val('rdNota')||0, max:+val('rdMax')||10, banca:val('rdBanca'), obs:val('rdObs')});
-    modal = null; save(); render(); toast('Redação registrada!', 'ok');
+    const obj = {d:val('rdData')||day(), tema, nota:+val('rdNota')||0, max:+val('rdMax')||10, banca:val('rdBanca'), obs:val('rdObs')};
+    if(idx !== '' && idx !== undefined && S.redacoes[+idx]) S.redacoes[+idx] = obj;
+    else S.redacoes.push(obj);
+    modal = null; save(); render(); toast(idx!==''&&idx!==undefined?'Redação atualizada!':'Redação registrada!', 'ok');
   },
   delRed(i){ S.redacoes.splice(+i, 1); save(); render(); toast('Redação removida.', 'info'); },
   dlErrorsCsv(){

@@ -3148,7 +3148,6 @@ const V = {
       </div>
       <div class="flex mt">
         <button class="p" data-a="savePrefs">Salvar preferências</button>
-        <button data-a="toggleTheme">${S.theme==='dark'?ICONS.sun+' Tema claro':ICONS.moon+' Tema escuro'}</button>
       </div>
     </div>
     <div class="card">
@@ -3610,10 +3609,7 @@ function render(){
         <b style="color:${esc(f.cor)}">${esc(f.nome)}</b>
         <span class="mut" style="font-size:11px">${pct(f.t)}% concluído${f.prova?' • '+br(f.prova):''}</span>
       </div>` : ''}
-      <div class="flex" style="gap:6px">
-        <button class="g sm" style="flex:1" data-a="toggleTheme">${S.theme==='dark'?ICONS.sun+' Claro':ICONS.moon+' Escuro'}</button>
-        <button class="g sm" data-a="authSignOut" title="Sair da conta">Sair</button>
-      </div>
+      <button class="g sm" style="width:100%" data-a="authSignOut" title="Sair da conta">Sair da conta</button>
     </div>`;
 
   const curNav = NAV.find(n => n.id === view) || NAV[0];

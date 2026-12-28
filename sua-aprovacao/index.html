@@ -389,12 +389,26 @@ summary .ico{width:16px;height:16px;color:var(--cy)}
   background:var(--bg-glow),var(--bg);overflow-y:auto
 }
 .auth-box{
+  position:relative;
   width:100%;max-width:440px;
   background:color-mix(in srgb,var(--card) 94%,transparent);
   backdrop-filter:blur(18px);
   border:1px solid var(--line);border-radius:24px;
   padding:32px 28px;box-shadow:0 24px 64px rgba(2,5,18,.55)
 }
+.auth-theme-btn{position:absolute;top:14px;right:14px}
+.onb-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 20px;text-align:left}
+.onb-step{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:4px
+}
+.onb-num{
+  width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:rgba(77,107,255,.16);color:var(--cy);font-size:12px;font-weight:800;margin-bottom:4px
+}
+.onb-step b{font-size:13px}
+.onb-step span{font-size:11.5px;color:var(--mut);line-height:1.4}
+@media(max-width:640px){.onb-steps{grid-template-columns:1fr}}
 .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
 .auth-brand .brand-mark{
   width:88px;height:88px;border-radius:22px;margin-bottom:14px;padding:9px;
@@ -556,6 +570,7 @@ let filters = {
   cSearch:'', cArea:'', cStatus:'', cBanca:'', cSort:'prova', cGroup:true,
   tplArea:'', tplSearch:'',
   bSearch:'', bConcurso:'', bArea:'', bBanca:'', bDis:'', bStatus:'',
+  errConcurso:'', errDis:'',
   regTopic:''
 };
 
@@ -2413,14 +2428,32 @@ const V = {
 
 'Visão geral'(){
   if(!S.cs.length){
-    return `<div class="card empty">
+    return `<div class="card empty" style="max-width:860px;margin:0 auto">
       ${ICONS.layers}
-      <h3>Estude uma vez, avance em todos os editais</h3>
-      <p>O <b>SUA APROVAÇÃO</b> conecta automaticamente disciplinas e assuntos em comum entre concursos de <b>Tribunais, Fiscal, Policial, Bancária, Administrativa, Saúde, TI, Educação e muito mais</b>.</p>
-      <div class="flex" style="justify-content:center;gap:10px">
-        <button class="p" data-a="openNewC">${ICONS.plus} Cadastrar concurso</button>
-        <button data-v="Concursos">${ICONS.award} Ver modelos prontos</button>
-        <button data-a="demo">${ICONS.star} Carregar demonstração</button>
+      <h3>Bem-vindo ao SUA APROVAÇÃO!</h3>
+      <p>Configure seu plano em menos de 1 minuto. O painel conecta automaticamente os assuntos em comum entre editais de diferentes áreas e organiza suas revisões.</p>
+      <div class="onb-steps">
+        <div class="onb-step">
+          <span class="onb-num">1</span>
+          <b>Escolha seu concurso</b>
+          <span>Selecione um dos modelos prontos baseados em editais reais ou importe seu PDF.</span>
+        </div>
+        <div class="onb-step">
+          <span class="onb-num">2</span>
+          <b>Registre seus estudos</b>
+          <span>Use o cronômetro, anote questões e acertos e acompanhe seu domínio por tema.</span>
+        </div>
+        <div class="onb-step">
+          <span class="onb-num">3</span>
+          <b>Revise e corrija erros</b>
+          <span>As revisões espaçadas e o Caderno de Erros (&lt; 60%) são montados automaticamente.</span>
+        </div>
+      </div>
+      <div class="flex" style="justify-content:center;gap:10px;flex-wrap:wrap">
+        <button class="p" data-v="Concursos">${ICONS.award} Escolher concurso pronto</button>
+        <button data-a="openNewC">${ICONS.plus} Cadastrar manualmente</button>
+        <button data-v="Importar">${ICONS.upload} Importar PDF</button>
+        <button class="g" data-a="demo">${ICONS.star} Ver demonstração</button>
       </div>
     </div>`;
   }
@@ -2429,6 +2462,8 @@ const V = {
   const sumMin = arr => arr.reduce((s, l) => s + (l.min || 0), 0);
   const totMin = sumMin(S.log);
   const wkMin = sumMin(S.log.filter(l => l.d > add(T, -7)));
+  const wkGoalH = Math.max(0.5, +(S.goal * 7).toFixed(1));
+  const wkGoalPct = Math.min(100, Math.round(wkMin / (wkGoalH * 60) * 100));
   const todayMin = sumMin(S.log.filter(l => l.d === T));
   const goalPct = Math.min(100, Math.round(todayMin / (S.goal * 60) * 100));
   const streak = calcStreak();
@@ -2453,7 +2488,8 @@ const V = {
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Últimos 7 Dias</span><span class="kpi-ico" style="color:var(--blue)">${ICONS.clock}</span></div>
       <div class="kpi-val">${hrs(wkMin)}</div>
-      <span class="kpi-sub">Total acumulado: ${hrs(totMin)}</span>
+      ${bar(wkGoalPct,'sm')}
+      <span class="kpi-sub">${wkGoalPct}% da meta semanal (${wkGoalH}h) • Total: ${hrs(totMin)}</span>
     </div>
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Sequência</span><span class="kpi-ico" style="color:var(--amber);background:rgba(251,191,36,.14)">${ICONS.flame}</span></div>
@@ -2962,16 +2998,38 @@ const V = {
     o.a += Number(l.a) || 0;
     o.min += Number(l.min) || 0;
   });
-  const erros = Object.entries(agg)
+  const allErros = Object.entries(agg)
     .filter(([i, o]) => o.q > 0 && S.ts[i] && who(i).length && (o.a / o.q) < 0.6)
     .map(([i, o]) => ({id:i, t:S.ts[i], q:o.q, a:o.a, acc:Math.round((o.a / o.q) * 100)}))
     .sort((x, y) => x.acc - y.acc || y.q - x.q);
 
+  const errDisList = [...new Set(allErros.map(e => e.t.dis).filter(Boolean))].sort();
+  const selC = S.cs.find(c => c.id === filters.errConcurso);
+  const erros = allErros.filter(e =>
+    (!selC || selC.t.includes(e.id)) &&
+    (!filters.errDis || e.t.dis === filters.errDis)
+  );
+  window._lastErrRows = erros;
+
   const errCard = `<div class="card">
     <div class="card-head">
       <h2>${ICONS.target} Caderno de Erros (&lt; 60% acertos)</h2>
-      <span class="badge ${erros.length?'red':'green'}">${erros.length}</span>
+      <div class="flex" style="gap:6px">
+        <span class="badge ${erros.length?'red':'green'}">${erros.length}</span>
+        ${erros.length ? `<button class="sm" data-a="dlErrorsCsv">${ICONS.download} Exportar (.csv)</button>` : ''}
+      </div>
     </div>
+    ${allErros.length ? `<div class="flex mb" style="gap:8px;flex-wrap:wrap">
+      <select data-f="errConcurso" style="min-width:190px;max-width:280px">
+        <option value="">Todos os concursos</option>
+        ${S.cs.map(c => `<option value="${esc(c.id)}" ${filters.errConcurso===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}
+      </select>
+      <select data-f="errDis" style="min-width:170px;max-width:260px">
+        <option value="">Todas as disciplinas</option>
+        ${errDisList.map(d => `<option value="${esc(d)}" ${filters.errDis===d?'selected':''}>${esc(d)}</option>`).join('')}
+      </select>
+      ${(filters.errConcurso || filters.errDis) ? `<button class="sm g" data-a="clearErrFilters">Limpar filtros</button>` : ''}
+    </div>` : ''}
     ${erros.length ? erros.map(e => `<div class="row">
       <div class="row-main">
         <div class="row-title">${dots(e.id)} <b>${esc(e.t.n)}</b> <span class="badge">${esc(e.t.dis)}</span></div>
@@ -2981,7 +3039,7 @@ const V = {
         <button class="sm" data-a="goReg" data-id="${esc(e.id)}">Estudar</button>
         <button class="sm dng" data-a="revReset" data-id="${esc(e.id)}" title="Voltar para 1 dia">Reforçar (1d)</button>
       </div>
-    </div>`).join('') : '<p class="mut">Excelente! Nenhum assunto abaixo de 60% de acerto nas questões registradas.</p>'}
+    </div>`).join('') : `<p class="mut">${allErros.length ? 'Nenhum erro encontrado com os filtros selecionados.' : 'Excelente! Nenhum assunto abaixo de 60% de acerto nas questões registradas.'}</p>`}
   </div>`;
 
   return errCard
@@ -3507,7 +3565,8 @@ function renderAuthGate(){
   }
   shell.style.display = 'none';
   gate.style.display = 'flex';
-  const brandHead = `<div class="auth-brand">
+  const themeBtn = `<button type="button" class="icon-btn auth-theme-btn" data-a="toggleTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema">${S.theme==='light'?ICONS.moon:ICONS.sun}</button>`;
+  const brandHead = `${themeBtn}<div class="auth-brand">
     <div class="brand-mark">${LOGO_IMG}</div>
     <h1>SUA APROVAÇÃO</h1>
     <p>Estude uma vez, avance em todos os editais.</p>
@@ -4130,6 +4189,22 @@ const A = {
 
   revOk(id){ reviewTopic(S.ts[id], day(), false); save(); render(); toast('Revisão agendada para o próximo intervalo!', 'ok'); },
   revReset(id){ reviewTopic(S.ts[id], day(), true); save(); render(); toast('Assunto voltará para revisão amanhã (1d).', 'info'); },
+  clearErrFilters(){ filters.errConcurso = ''; filters.errDis = ''; render(); },
+  dlErrorsCsv(){
+    const rows = window._lastErrRows || [];
+    if(!rows.length){ toast('Nenhum erro para exportar.', 'info'); return; }
+    const head = ['Disciplina','Assunto','Questoes','Acertos','Aproveitamento (%)','Dominio (%)','Concursos'];
+    const lines = rows.map(e => [
+      e.t.dis||'', e.t.n||'', e.q, e.a, e.acc, e.t.m||0,
+      who(e.id).map(c => c.nome).join(' | ')
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+    const blob = new Blob(['\uFEFF' + [head.join(','), ...lines].join('\n')], {type:'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `sua-aprovacao-caderno-erros-${day()}.csv`;
+    a.click();
+    toast('Caderno de Erros exportado em .csv!', 'ok');
+  },
   setSim(n){ sim = +n || null; render(); },
 
   savePrefs(){
@@ -4338,6 +4413,11 @@ document.addEventListener('keydown', e => {
 CATALOGO.forEach(getTplMeta);
 render();
 initCloudAuth();
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>

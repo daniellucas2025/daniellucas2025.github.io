@@ -84,9 +84,22 @@ a:hover{text-decoration:underline}
   background:linear-gradient(145deg,#0c1533,#080d22);
   border:1px solid rgba(53,130,255,.38);
   box-shadow:0 6px 20px rgba(24,84,255,.28),inset 0 1px 0 rgba(255,255,255,.08);
-  flex-shrink:0;padding:4px;overflow:hidden
+  flex-shrink:0;padding:4px;overflow:hidden;
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease
 }
-.brand-logo{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(30,100,255,.35))}
+.brand-logo{
+  width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 2px 6px rgba(30,100,255,.35));
+  transition:filter .22s ease
+}
+html[data-theme="light"] .brand-mark{
+  background:linear-gradient(145deg,#ffffff,#eef3ff);
+  border-color:rgba(37,99,235,.26);
+  box-shadow:0 6px 18px rgba(37,99,235,.14),inset 0 1px 0 rgba(255,255,255,.9)
+}
+html[data-theme="light"] .brand-logo{
+  filter:brightness(.97) contrast(1.06) drop-shadow(0 2px 4px rgba(37,99,235,.18))
+}
 .brand-txt{line-height:1.15}
 .brand-txt strong{font-size:15px;letter-spacing:.4px;display:block}
 .brand-txt span{font-size:11px;color:var(--mut)}
@@ -390,6 +403,13 @@ summary .ico{width:16px;height:16px;color:var(--cy)}
 }
 .auth-brand .brand-mark svg{width:40px;height:40px}
 .auth-brand .brand-mark .brand-logo{filter:drop-shadow(0 4px 12px rgba(30,100,255,.42))}
+html[data-theme="light"] .auth-brand .brand-mark{
+  border-color:rgba(37,99,235,.32);
+  box-shadow:0 14px 30px rgba(37,99,235,.18),0 0 0 6px rgba(37,99,235,.07),inset 0 1px 0 rgba(255,255,255,.95)
+}
+html[data-theme="light"] .auth-brand .brand-mark .brand-logo{
+  filter:brightness(.97) contrast(1.06) drop-shadow(0 4px 10px rgba(37,99,235,.22))
+}
 .auth-brand h1{font-size:22px;margin:0;letter-spacing:.4px}
 .auth-brand p{margin:4px 0 0;font-size:13px;color:var(--mut)}
 .auth-perks{
@@ -3564,7 +3584,10 @@ function renderAuthGate(){
 
 /* ==================== RENDER PRINCIPAL ==================== */
 function render(){
-  document.documentElement.setAttribute('data-theme', S.theme || 'dark');
+  const curTheme = S.theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', curTheme);
+  const tcMeta = document.querySelector('meta[name="theme-color"]');
+  if(tcMeta) tcMeta.setAttribute('content', curTheme === 'light' ? '#f2f4fb' : '#060a1b');
   if(renderAuthGate()){ renderModal(); return; }
   const revCount = dueList().length;
   const f = foco();

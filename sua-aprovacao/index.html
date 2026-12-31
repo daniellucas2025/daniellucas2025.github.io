@@ -456,8 +456,16 @@ html[data-theme="light"] .onb-step:hover{
 }
 .onb-num{
   width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
-  background:var(--grad);color:#fff;font-size:12.5px;font-weight:800;margin-bottom:6px;
-  box-shadow:0 4px 12px rgba(77,107,255,.32)
+  background:linear-gradient(135deg,rgba(77,107,255,.32),rgba(53,214,238,.22));
+  border:1px solid rgba(53,214,238,.45);
+  color:#e8f8ff;font-size:12.5px;font-weight:800;margin-bottom:6px;
+  box-shadow:0 4px 14px rgba(53,214,238,.18)
+}
+html[data-theme="light"] .onb-num{
+  background:linear-gradient(135deg,#e0ecff,#ede9fe);
+  border:1px solid rgba(37,99,235,.28);
+  color:#1d4ed8;
+  box-shadow:0 3px 10px rgba(37,99,235,.12)
 }
 .onb-step b{font-size:13px}
 .onb-step span{font-size:11.5px;color:var(--mut);line-height:1.4}

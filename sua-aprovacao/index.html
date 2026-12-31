@@ -4297,6 +4297,10 @@ const V = {
         </label>
         <button class="dng" style="margin-left:auto" data-a="askReset">${ICONS.trash} Zerar dados</button>
       </div>
+      <div class="between mt" style="padding-top:12px;border-top:1px solid var(--line-soft);flex-wrap:wrap;gap:8px">
+        <span class="mut" style="font-size:12px">Versão atual: <b>v${APP_VERSION}</b> • Atualizações nunca apagam seus estudos.</span>
+        <button class="sm" data-a="forceAppUpdate">${ICONS.refresh} Forçar atualização do app</button>
+      </div>
     </div>
   </div>
   ${isAdmin() ? `<div class="card">
@@ -5727,6 +5731,30 @@ const A = {
   openChangelog(){
     if(latestChangelog) showChangelogModal(latestChangelog, false);
     else checkAppChangelog(true);
+  },
+  async forceAppUpdate(){
+    toast('Salvando seus dados e verificando atualizações…', 'info');
+    try { if(cloud.user && isApproved() && !isTestMode()) await pushToCloud(true); } catch(e){}
+    try {
+      if('serviceWorker' in navigator){
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update().catch(() => {})));
+        regs.forEach(r => { if(r.waiting) r.waiting.postMessage({type:'SKIP_WAITING'}); });
+      }
+      if('caches' in window){
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(k => k.startsWith('sua-aprovacao-')).map(k => caches.delete(k)));
+      }
+    } catch(e){}
+    try {
+      const res = await fetch('./version.json?t=' + Date.now(), {cache:'no-store'});
+      if(res.ok){
+        const info = await res.json();
+        if(info?.version) try { localStorage.setItem(SEEN_VER_KEY, ''); } catch(e){}
+      }
+    } catch(e){}
+    const base = location.href.split('?')[0].split('#')[0];
+    location.replace(base + '?upd=' + Date.now());
   },
   async applyChangelogUpdate(){
     const ver = latestChangelog?.version || APP_VERSION;

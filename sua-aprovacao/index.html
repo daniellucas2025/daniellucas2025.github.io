@@ -676,7 +676,6 @@ const ICONS = {
 const NAV = [
   {id:'Visão geral', label:'Painel',     sub:'Visão consolidada de todos os seus editais', icon:ICONS.home},
   {id:'Concursos',   label:'Concursos',  sub:'Gerencie concursos de qualquer área e banca', icon:ICONS.award},
-  {id:'Importar',    label:'Importar',   sub:'PDF multi-banca, texto livre ou tópico avulso', icon:ICONS.upload},
   {id:'Planilha',    label:'Planilha',   sub:'Controle por disciplina: metas, teoria, erros e revisões', icon:ICONS.grid},
   {id:'Ciclo',       label:'Ciclo',      sub:'Ciclo automático baseado em peso e desempenho', icon:ICONS.refresh},
   {id:'Registrar',   label:'Registrar',  sub:'Cronômetro, Pomodoro e sessões de estudo', icon:ICONS.clock},
@@ -2493,7 +2492,6 @@ function renderConcursosResults(){
       <div class="flex" style="margin-top:auto;padding-top:4px;border-top:1px solid var(--line-soft)">
         <button class="sm ${S.foco===c.id?'p':''}" data-a="setFoco" data-id="${esc(c.id)}">${S.foco===c.id?'Foco ativo':'Focar'}</button>
         <button class="sm" data-a="openEditC" data-id="${esc(c.id)}">${ICONS.edit} Editar</button>
-        ${isAdmin() ? `<button class="sm" data-a="goImport" data-id="${esc(c.id)}">${ICONS.upload} Edital</button>` : ''}
         <button class="sm dng" style="margin-left:auto" data-a="askDelC" data-id="${esc(c.id)}" title="Excluir">${ICONS.trash}</button>
       </div>
     </div>`;
@@ -2681,7 +2679,6 @@ const V = {
       <div class="flex" style="justify-content:center;gap:10px;flex-wrap:wrap">
         <button class="p" data-v="Concursos">${ICONS.award} Escolher concurso pronto</button>
         <button data-a="openNewC">${ICONS.plus} Cadastrar manualmente</button>
-        ${isAdmin() ? `<button data-v="Importar">${ICONS.upload} Importar PDF</button>` : ''}
         ${isTestMode() ? `<button class="g" data-a="demo">${ICONS.star} Ver demonstração</button>` : ''}
       </div>
     </div>`;
@@ -2762,7 +2759,7 @@ const V = {
     const todayTopics = valid.filter(i => !done(S.ts[i])).sort((a,b) => (c.w?.[b]||1)-(c.w?.[a]||1)).slice(0, c.ritmo);
     let timeline = '';
     if(!valid.length){
-      timeline = `<p class="mut" style="margin:10px 0 0">Este concurso ainda não tem assuntos. ${isAdmin() ? '<button class="sm p" data-v="Importar">Importar edital</button>' : '<button class="sm p" data-v="Concursos">Ver modelos prontos</button>'}</p>`;
+      timeline = `<p class="mut" style="margin:10px 0 0">Este concurso ainda não tem assuntos. <button class="sm p" data-v="Concursos">Ver modelos prontos</button></p>`;
     } else if(!c.prova || !f.end){
       timeline = `<p class="mut" style="margin:10px 0 0">Defina a data da prova e ao menos um dia de estudo para calcular a previsão.</p>`;
     } else {
@@ -3061,8 +3058,8 @@ const V = {
     return `<div class="card empty">
       ${ICONS.book}
       <h3>Sua biblioteca está vazia</h3>
-      <p>${isAdmin() ? 'Importe o conteúdo programático de um concurso em <b>Importar</b> ou adicione um modelo pronto em <b>Concursos</b>.' : 'Adicione um modelo pronto em <b>Concursos</b> para liberar sua biblioteca.'}</p>
-      ${isAdmin() ? `<button class="p" data-v="Importar">${ICONS.upload} Importar conteúdo</button>` : `<button class="p" data-v="Concursos">${ICONS.award} Ver concursos prontos</button>`}
+      <p>Adicione um modelo pronto em <b>Concursos</b> para liberar sua biblioteca.</p>
+      <button class="p" data-v="Concursos">${ICONS.award} Ver concursos prontos</button>
     </div>`;
   }
   const allDis = [...new Set(all.map(i => S.ts[i].dis))].sort();
@@ -4249,7 +4246,7 @@ function render(){
       <div class="brand-txt"><strong>SUA APROVAÇÃO</strong><span>Painel de Concursos</span></div>
     </div>
     <nav class="nav-list">
-      ${NAV.filter(n => n.id !== 'Importar' || isAdmin()).map(n => `<button class="nav-btn ${view===n.id?'on':''}" data-v="${n.id}">
+      ${NAV.map(n => `<button class="nav-btn ${view===n.id?'on':''}" data-v="${n.id}">
         ${n.icon}<span>${n.label}</span>
         ${n.id==='Revisões' && revCount ? `<span class="nav-badge">${revCount}</span>` : ''}
         ${n.id==='Dados' && isAdmin() && cloud.pendingCnt ? `<span class="nav-badge">${cloud.pendingCnt}</span>` : ''}
@@ -4264,6 +4261,7 @@ function render(){
       <button class="g sm" style="width:100%" data-a="authSignOut" title="Sair da conta">Sair da conta</button>
     </div>`;
 
+  if(view === 'Importar' || !V[view]) view = 'Visão geral';
   const curNav = NAV.find(n => n.id === view) || NAV[0];
   const dLeft = f?.prova ? dif(day(), f.prova) : null;
   $('#topbar').innerHTML = `

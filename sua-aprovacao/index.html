@@ -760,7 +760,9 @@ const SUPA_URL = 'https://fldddxssjeltmotrbiyw.supabase.co';
 const SUPA_KEY = 'sb_publishable_DKdjT0NQ6qXl3Ec9HIxjyA_DG9IZ8F0';
 const SYNC_TABLE = 'nexus_study_state';
 const PROFILES_TABLE = 'nexus_profiles';
-const APP_VERSION = '2.0';
+const APP_VERSION = '3.1.0';
+const SEEN_VER_KEY = 'sua_last_seen_ver';
+let latestChangelog = null;
 const AREAS = [
   {id:'Tribunais',     label:'Tribunais e Judiciário',  color:'#35d6ee', keys:/\b(trt|trf|tre|tst|stj|stf|tj|cnj|csjt|pju|judici|analista judic|t[eé]cnico judic|oficial de justi)\b/i},
   {id:'Fiscal',        label:'Fiscal e Controle',       color:'#a174ff', keys:/\b(receita|sefaz|iss|icms|auditor|fiscal|tcu|tce|tcm|cgu|cge|controle externo|tribut)\b/i},
@@ -4202,7 +4204,7 @@ const V = {
   </div>` : ''}
   <div class="between mut" style="font-size:12px;padding:6px 4px 0">
     <span><b>SUA APROVAÇÃO</b> v${APP_VERSION} • Dados isolados por conta com segurança em nuvem</span>
-    <span><button type="button" class="sm g" style="border:0;padding:2px 6px;margin-right:6px" data-a="startTour">Rever tutorial</button><a href="landing.html" style="font-size:12px;margin-right:10px">Ver página de planos</a><button type="button" class="sm g" style="border:0;padding:2px 6px" data-a="openLegal">Termos e Privacidade</button></span>
+    <span><button type="button" class="sm g" style="border:0;padding:2px 6px;margin-right:6px" data-a="openChangelog">Novidades</button><button type="button" class="sm g" style="border:0;padding:2px 6px;margin-right:6px" data-a="startTour">Rever tutorial</button><a href="landing.html" style="font-size:12px;margin-right:10px">Ver página de planos</a><button type="button" class="sm g" style="border:0;padding:2px 6px" data-a="openLegal">Termos e Privacidade</button></span>
   </div>`;
 }
 };
@@ -5588,6 +5590,23 @@ const A = {
     tourIdx = -1;
     try { localStorage.setItem(TOUR_KEY, '1'); } catch(e){}
     renderTour();
+  },
+  openChangelog(){
+    if(latestChangelog) showChangelogModal(latestChangelog, false);
+    else checkAppChangelog(true);
+  },
+  async applyChangelogUpdate(){
+    const ver = latestChangelog?.version || APP_VERSION;
+    try { localStorage.setItem(SEEN_VER_KEY, ver); } catch(e){}
+    modal = null; renderModal();
+    if(waitingSw){
+      toast('Salvando seus dados com segurança antes de atualizar…', 'info');
+      try { if(cloud.user && isApproved()) await pushToCloud(true); } catch(e){}
+      waitingSw.postMessage({type:'SKIP_WAITING'});
+    } else if(latestChangelog && latestChangelog.version !== APP_VERSION){
+      try { if(cloud.user && isApproved()) await pushToCloud(true); } catch(e){}
+      location.reload();
+    }
   }
 };
 
@@ -5861,11 +5880,42 @@ function maybeAutoStartTour(){
   }
 }
 
+function showChangelogModal(info, isAuto=false){
+  if(!info) return;
+  const notes = Array.isArray(info.notes) ? info.notes : [];
+  modal = {
+    title: info.title || (`Novidades da versão ${info.version}`),
+    body: `<div style="margin-bottom:10px"><span class="badge blue">Versão ${esc(info.version||'')}</span>${info.date?` <span class="mut" style="font-size:12px;margin-left:6px">${esc(info.date)}</span>`:''}</div>
+      ${notes.length ? `<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.45">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p class="mut">Melhorias gerais de desempenho e estabilidade.</p>'}
+      <p class="mut" style="font-size:11.5px;margin:14px 0 0">Seus dados locais e na nuvem são 100% preservados nas atualizações.</p>`,
+    foot: `<button class="p" data-a="applyChangelogUpdate">${ICONS.check} ${waitingSw || (isAuto && info.version !== APP_VERSION) ? 'Atualizar agora' : 'Entendi'}</button>`
+  };
+  renderModal();
+}
+async function checkAppChangelog(forceShow=false){
+  if(!/^https?:/.test(location.protocol)) return;
+  try {
+    const res = await fetch('./version.json?t=' + Date.now(), {cache:'no-store'});
+    if(!res.ok) return;
+    const info = await res.json();
+    if(!info || !info.version) return;
+    latestChangelog = info;
+    let seen = '';
+    try { seen = localStorage.getItem(SEEN_VER_KEY) || ''; } catch(e){}
+    const shouldShow = forceShow || (seen !== info.version && cloud.user && isApproved() && tourIdx < 0);
+    if(shouldShow){
+      if(!forceShow && !localStorage.getItem(TOUR_KEY)) return; // espera tour de 1º acesso terminar
+      showChangelogModal(info, !forceShow);
+    }
+  } catch(e){}
+}
+
 CATALOGO.forEach(getTplMeta);
 recordUsageDay();
 render();
 initCloudAuth();
 maybeAutoStartTour();
+setTimeout(() => checkAppChangelog(false), 1800);
 function renderUpdBanner(){
   let el = document.getElementById('updBanner');
   if(!waitingSw){ if(el) el.remove(); return; }

@@ -1,0 +1,13 @@
+{
+  "version": "3.1.0",
+  "date": "31/12/2026",
+  "title": "Novidades da versão 3.1.0",
+  "notes": [
+    "Teste grátis automático de 7 dias ao criar conta, com aviso de validade e tela de planos ao expirar.",
+    "Tutorial interativo de 7 passos com destaque visual no primeiro acesso (reveja em Dados).",
+    "Mapa de calor de constância (42 dias) contabilizando apenas dias com 10 ou mais questões.",
+    "Cronômetro flutuante (mini-timer) que continua visível ao navegar entre as abas.",
+    "Card Próximas Provas e comparador de aproveitamento entre concursos.",
+    "38 concursos no catálogo (incluindo RFB aberta, AGU, DPU, PC-TO, SEDF, TRT-9, TJDFT, BNB e PC-MG)."
+  ]
+}

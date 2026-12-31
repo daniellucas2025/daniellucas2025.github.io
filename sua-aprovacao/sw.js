@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sua-aprovacao-v21';
+const CACHE_NAME = 'sua-aprovacao-v22';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,8 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  // Nunca faz cache do version.json (sempre checa novidades direto da rede)
+  if (url.origin !== self.location.origin || url.pathname.endsWith('/version.json')) return;
 
   // Ignora landing.html da regra de fallback do app principal
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/sua-aprovacao/') {

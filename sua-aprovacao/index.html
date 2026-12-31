@@ -586,6 +586,41 @@ html[data-theme="light"] .onb-num{
   .print-head{display:block!important;margin-bottom:14px;border-bottom:2px solid #111;padding-bottom:8px}
 }
 .print-head{display:none}
+
+/* Cronômetro flutuante (Mini-timer) */
+.mini-timer{
+  position:fixed;right:20px;bottom:20px;z-index:110;
+  display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;
+  border-radius:999px;background:var(--card-2);border:1px solid var(--cy);
+  box-shadow:0 12px 32px rgba(2,5,18,.42);font-size:13px
+}
+.mini-dot{width:8px;height:8px;border-radius:999px;background:var(--green);flex-shrink:0}
+.mini-dot.paused{background:var(--amber)}
+.mini-time{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.3px;min-width:48px}
+@media(max-width:860px){.mini-timer{right:12px;bottom:82px}}
+
+/* Mapa de calor (Constância) */
+.hm-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin-top:8px}
+@media(max-width:640px){.hm-grid{grid-template-columns:repeat(7,1fr)}}
+.hm-cell{
+  aspect-ratio:1;border-radius:6px;background:var(--surface);border:1px solid var(--line-soft);
+  transition:.15s ease;cursor:default
+}
+.hm-cell:hover{transform:scale(1.12);border-color:var(--cy)}
+.hm-cell.l0{background:rgba(251,191,36,.22);border-color:rgba(251,191,36,.38)}
+.hm-cell.l1{background:rgba(52,211,153,.32);border-color:rgba(52,211,153,.45)}
+.hm-cell.l2{background:rgba(52,211,153,.62);border-color:rgba(52,211,153,.72)}
+.hm-cell.l3{background:#10b981;border-color:#059669}
+.hm-cell.today{box-shadow:0 0 0 2px var(--cy)}
+.hm-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:10px}
+.hm-leg-box{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-2px;margin-right:3px}
+
+/* Reaproveitamento em Concursos */
+.reuse-strip{
+  font-size:11.5px;padding:7px 10px;border-radius:9px;
+  background:rgba(161,116,255,.11);border:1px solid rgba(161,116,255,.26);
+  color:var(--tx)
+}
 .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
 .auth-brand .brand-mark{
   width:88px;height:88px;border-radius:22px;margin-bottom:14px;padding:9px;
@@ -1253,19 +1288,26 @@ function recordUsageDay(){
   }
 }
 function calcUsageStreak(){
-  const arr = [...new Set((S.usageDays || []).filter(Boolean))].sort();
-  if(!arr.length) return {cur:0, best:0};
-  const set = new Set(arr);
+  // Constância real: só contabiliza o dia com pelo menos 10 questões registradas
+  const qByDay = {};
+  (S.log || []).forEach(l => {
+    if(!l || !l.d) return;
+    qByDay[l.d] = (qByDay[l.d] || 0) + (Number(l.q) || 0);
+  });
+  const qualified = Object.keys(qByDay).filter(d => qByDay[d] >= 10).sort();
+  const todayQ = qByDay[day()] || 0;
+  if(!qualified.length) return {cur:0, best:0, todayQ, okToday:false, leftToday:Math.max(0, 10 - todayQ)};
+  const set = new Set(qualified);
   let d = set.has(day()) ? day() : add(day(), -1);
   let cur = 0;
   while(set.has(d)){ cur++; d = add(d, -1); }
   let best = 0, run = 0, prevD = '';
-  arr.forEach(x => {
+  qualified.forEach(x => {
     run = (prevD && add(prevD, 1) === x) ? run + 1 : 1;
     if(run > best) best = run;
     prevD = x;
   });
-  return {cur, best};
+  return {cur, best, todayQ, okToday:todayQ>=10, leftToday:Math.max(0, 10 - todayQ)};
 }
 function getGoalHoursForDate(dateStr = day()){
   const wd = new Date(dateStr + 'T12:00').getDay();
@@ -2685,6 +2727,12 @@ function renderConcursosResults(){
         <div><b>${sh}</b><span>Em comum</span></div>
         <div><b>${dLeft!==null?(dLeft>=0?dLeft+'d':'Feita'):'—'}</b><span>Prova</span></div>
       </div>
+      ${sh > 0 ? (() => {
+        const shIds = c.t.filter(i => S.ts[i] && who(i).length > 1);
+        const shDone = shIds.filter(i => done(S.ts[i])).length;
+        const shPct = shIds.length ? Math.round(shDone / shIds.length * 100) : 0;
+        return `<div class="reuse-strip">⇄ <b>${shPct}% aproveitado</b> (${shDone}/${shIds.length} assuntos em comum já dominados em outros editais)</div>`;
+      })() : ''}
       <div>
         <div class="between" style="font-size:12px;margin-bottom:4px">
           <span><b>${pct(c.t)}%</b> concluído • ${c.ritmo}/dia</span>
@@ -2934,8 +2982,8 @@ const V = {
     </div>
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Sequência</span><span class="kpi-ico" style="color:var(--amber);background:rgba(251,191,36,.14)">${ICONS.flame}</span></div>
-      <div class="kpi-val">${streak} dia${streak===1?'':'s'}</div>
-      <span class="kpi-sub">${streak>0?'Estudo em dia!':'Estude hoje para iniciar'} • Uso do app: <b>${uStreak.cur}d</b>${uStreak.best>1?` (rec. ${uStreak.best}d)`:''}</span>
+      <div class="kpi-val">${uStreak.cur} dia${uStreak.cur===1?'':'s'}</div>
+      <span class="kpi-sub">${uStreak.okToday?'Meta ≥10q batida hoje!':`Faltam <b>${uStreak.leftToday}q</b> hoje (mín. 10q)`} • Rec.: <b>${uStreak.best}d</b></span>
     </div>
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Assuntos Dominados</span><span class="kpi-ico" style="color:var(--green);background:rgba(52,211,153,.14)">${ICONS.check}</span></div>
@@ -3111,7 +3159,59 @@ const V = {
     </div>`;
   }).join('') || '<p class="mut">Nenhum estudo registrado ainda. Use o botão <b>+ Registrar</b> no topo.</p>';
 
-  return kpis + focoHtml + charts + `<div class="grid g-2">
+  // Mapa de calor de constância (últimos 42 dias — ≥10q/dia contabiliza)
+  const hmByDay = {};
+  (S.log || []).forEach(l => {
+    if(!l || !l.d) return;
+    const o = hmByDay[l.d] || (hmByDay[l.d] = {min:0, q:0});
+    o.min += Number(l.min) || 0;
+    o.q += Number(l.q) || 0;
+  });
+  const hmCells = [];
+  for(let i = 41; i >= 0; i--){
+    const dt = add(T, -i);
+    const info = hmByDay[dt] || {min:0, q:0};
+    const cls = info.q >= 60 ? 'l3' : info.q >= 30 ? 'l2' : info.q >= 10 ? 'l1' : (info.q > 0 || info.min > 0 ? 'l0' : '');
+    const tCls = dt === T ? ' today' : '';
+    const tip = `${br(dt)}: ${info.q} questões • ${info.min} min${info.q>=10?' (✓ contabilizado)':info.q>0?' (abaixo de 10q)':''}`;
+    hmCells.push(`<div class="hm-cell ${cls}${tCls}" title="${esc(tip)}"></div>`);
+  }
+  const hmCard = `<div class="card">
+    <div class="card-head">
+      <h2>${ICONS.flame} Constância (últimos 42 dias)</h2>
+      <span class="badge ${uStreak.cur?'green':'amber'}">${uStreak.cur} dia(s) com ≥10q</span>
+    </div>
+    <div class="hm-grid">${hmCells.join('')}</div>
+    <div class="hm-legend">
+      <span><i class="hm-leg-box" style="background:var(--surface);border:1px solid var(--line-soft)"></i>Sem estudo</span>
+      <span><i class="hm-leg-box" style="background:rgba(251,191,36,.35)"></i>&lt; 10q (não conta)</span>
+      <span><i class="hm-leg-box" style="background:rgba(52,211,153,.45)"></i>10–29q</span>
+      <span><i class="hm-leg-box" style="background:rgba(52,211,153,.72)"></i>30–59q</span>
+      <span><i class="hm-leg-box" style="background:#10b981"></i>60+q</span>
+    </div>
+  </div>`;
+
+  // Próximas Provas (contagem regressiva)
+  const upcoming = S.cs.filter(x => x.prova && x.prova >= T).sort((a,b) => a.prova.localeCompare(b.prova));
+  const proxCard = `<div class="card">
+    <div class="card-head">
+      <h2>${ICONS.calendar} Próximas Provas</h2>
+      <span class="badge blue">${upcoming.length}</span>
+    </div>
+    ${upcoming.length ? upcoming.slice(0, 5).map(x => {
+      const dl = dif(T, x.prova);
+      return `<div class="row" style="cursor:pointer" data-a="setFoco" data-id="${esc(x.id)}">
+        <div class="row-main">
+          <div class="row-title"><b>${esc(x.nome)}</b></div>
+          <div class="row-sub">Prova: ${br(x.prova)} • ${pct(x.t)}% concluído</div>
+          ${bar(pct(x.t), 'sm')}
+        </div>
+        <span class="badge ${dl<=30?'red':dl<=90?'amber':'blue'}">${dl}d</span>
+      </div>`;
+    }).join('') : '<p class="mut">Nenhum concurso com data de prova futura definida ainda.</p>'}
+  </div>`;
+
+  return kpis + focoHtml + `<div class="grid g-2 mb">${hmCard}${proxCard}</div>` + charts + `<div class="grid g-2">
     <div class="card"><div class="card-head"><h2>${ICONS.award} Progresso por Concurso</h2><button class="sm g" data-v="Concursos">Gerenciar</button></div>${progByExam}</div>
     <div class="card"><div class="card-head"><h2>${ICONS.clock} Atividades Recentes</h2><button class="sm g" data-v="Registrar">Novo registro</button></div>${recent}</div>
   </div>`;
@@ -4509,20 +4609,38 @@ function render(){
 }
 
 /* ==================== CRONÔMETRO ==================== */
+function renderMiniTimer(timeStr){
+  let mt = document.getElementById('miniTimer');
+  const active = (timer.on || timer.acc > 0) && view !== 'Registrar' && cloud.user && isApproved();
+  if(!active){ if(mt) mt.remove(); return; }
+  if(!mt){
+    mt = document.createElement('div');
+    mt.id = 'miniTimer';
+    mt.className = 'mini-timer no-print';
+    document.body.appendChild(mt);
+  }
+  mt.innerHTML = `<span class="mini-dot ${timer.on?'':'paused'}"></span>
+    <span class="mini-time">${timeStr}</span>
+    <button class="sm" style="padding:3px 9px" data-a="tToggle">${timer.on?'Pausar':'Retomar'}</button>
+    <button class="sm g" style="padding:3px 8px" data-v="Registrar">Abrir</button>`;
+}
 function tick(){
-  const el = $('#clock');
-  if(!el) return;
   const elapsed = (timer.acc || 0) + (timer.on ? Date.now() - timer.on : 0);
   const targetMs = timer.mode === 'free' ? 0 : Number(timer.mode) * 60000;
   let showMs = targetMs ? Math.max(0, targetMs - elapsed) : elapsed;
   const sec = Math.floor(showMs / 1000);
-  el.textContent = String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0');
-  const prog = $('#tProg');
-  if(prog){
-    const circ = 502.65;
-    const ratio = targetMs ? Math.min(1, elapsed / targetMs) : Math.min(1, (elapsed % 3600000) / 3600000);
-    prog.setAttribute('stroke-dashoffset', (circ * (1 - ratio)).toFixed(2));
+  const timeStr = String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0');
+  const el = $('#clock');
+  if(el){
+    el.textContent = timeStr;
+    const prog = $('#tProg');
+    if(prog){
+      const circ = 502.65;
+      const ratio = targetMs ? Math.min(1, elapsed / targetMs) : Math.min(1, (elapsed % 3600000) / 3600000);
+      prog.setAttribute('stroke-dashoffset', (circ * (1 - ratio)).toFixed(2));
+    }
   }
+  renderMiniTimer(timeStr);
   if(targetMs && timer.on && elapsed >= targetMs){
     timer.acc = targetMs; timer.on = 0;
     toast(`Bloco de ${timer.mode} min concluído!`, 'ok');

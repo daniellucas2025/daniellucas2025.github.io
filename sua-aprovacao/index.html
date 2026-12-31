@@ -717,7 +717,8 @@ function migrate(x){
     simulados: Array.isArray(x.simulados) ? x.simulados : [],
     redacoes: Array.isArray(x.redacoes) ? x.redacoes : [],
     cicloIdx: Math.max(0, Number(x.cicloIdx) || 0),
-    cicloHoras: Math.max(2, Number(x.cicloHoras) || 18)
+    cicloHoras: Math.max(2, Number(x.cicloHoras) || 18),
+    usageDays: Array.isArray(x.usageDays) ? x.usageDays : []
   };
   S.cs.forEach((c, i) => {
     c.id ??= 'c' + Date.now() + i;
@@ -736,6 +737,7 @@ function migrate(x){
     }
     c.w ??= {};
     c.metas = Array.isArray(c.metas) ? c.metas : [];
+    c.disQGoals = (c.disQGoals && typeof c.disQGoals === 'object') ? c.disQGoals : {};
   });
 }
 function getTopicMetas(c, topicId){
@@ -1160,6 +1162,30 @@ function calcStreak(){
   let s = 0;
   while(set.has(d)){ s++; d = add(d, -1); }
   return s;
+}
+function recordUsageDay(){
+  const today = day();
+  S.usageDays = Array.isArray(S.usageDays) ? S.usageDays : [];
+  if(!S.usageDays.includes(today)){
+    S.usageDays.push(today);
+    if(S.usageDays.length > 400) S.usageDays = S.usageDays.slice(-400);
+    save();
+  }
+}
+function calcUsageStreak(){
+  const arr = [...new Set((S.usageDays || []).filter(Boolean))].sort();
+  if(!arr.length) return {cur:0, best:0};
+  const set = new Set(arr);
+  let d = set.has(day()) ? day() : add(day(), -1);
+  let cur = 0;
+  while(set.has(d)){ cur++; d = add(d, -1); }
+  let best = 0, run = 0, prevD = '';
+  arr.forEach(x => {
+    run = (prevD && add(prevD, 1) === x) ? run + 1 : 1;
+    if(run > best) best = run;
+    prevD = x;
+  });
+  return {cur, best};
 }
 
 function statusBadge(c, f){
@@ -2632,6 +2658,7 @@ const V = {
   const todayMin = sumMin(S.log.filter(l => l.d === T));
   const goalPct = Math.min(100, Math.round(todayMin / (S.goal * 60) * 100));
   const streak = calcStreak();
+  const uStreak = calcUsageStreak();
   const totQ = S.log.reduce((s, l) => s + (l.q || 0), 0);
   const totA = S.log.reduce((s, l) => s + (l.a || 0), 0);
   const acc = totQ ? Math.round(totA / totQ * 100) : null;
@@ -2659,7 +2686,7 @@ const V = {
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Sequência</span><span class="kpi-ico" style="color:var(--amber);background:rgba(251,191,36,.14)">${ICONS.flame}</span></div>
       <div class="kpi-val">${streak} dia${streak===1?'':'s'}</div>
-      <span class="kpi-sub">${streak>0?'Mantenha o ritmo!':'Estude hoje para iniciar'}</span>
+      <span class="kpi-sub">${streak>0?'Estudo em dia!':'Estude hoje para iniciar'} • Uso do app: <b>${uStreak.cur}d</b>${uStreak.best>1?` (rec. ${uStreak.best}d)`:''}</span>
     </div>
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Assuntos Dominados</span><span class="kpi-ico" style="color:var(--green);background:rgba(52,211,153,.14)">${ICONS.check}</span></div>
@@ -3078,11 +3105,15 @@ const V = {
       ${metas.slice().sort((a,b)=>(Number(a.num)||0)-(Number(b.num)||0)).map(m => {
         const mTopics = (m.topics || []).filter(id => S.ts[id]);
         const mDone = mTopics.filter(id => S.ts[id].pTeo || done(S.ts[id])).length;
+        const mQ = mTopics.reduce((s, id) => s + (qMap[id]?.q || 0), 0);
+        const mGoal = Number(m.qGoal) || 0;
+        const mGoalPct = mGoal ? Math.min(100, Math.round(mQ / mGoal * 100)) : 0;
         return `<div class="meta-card ${m.done?'done':''}">
           <button type="button" class="pl-chk ${m.done?'on':''}" data-a="plToggleMeta" data-id="${esc(c.id+'|'+m.id)}" title="${m.done?'Reabrir meta':'Concluir meta e seus assuntos'}">${m.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</button>
           <div class="meta-card-body">
             <b>${esc(metaTag(m))}${m.nome ? ' — ' + esc(m.nome) : ''}</b>
-            <small>${mTopics.length} assunto(s) • ${mDone}/${mTopics.length} concluídos</small>
+            <small>${mTopics.length} assunto(s) • ${mDone}/${mTopics.length} concluídos${mGoal?` • Questões: ${mQ}/${mGoal}`:''}</small>
+            ${mGoal ? bar(mGoalPct, 'sm') : ''}
             <div class="flex" style="gap:4px;margin-top:6px">
               <button class="sm g" style="padding:2px 7px;font-size:11px" data-a="plOpenMetaModal" data-id="${esc(c.id+'|'+m.id)}">Editar</button>
               <button class="sm g" style="padding:2px 7px;font-size:11px;color:var(--red)" data-a="plDelMeta" data-id="${esc(c.id+'|'+m.id)}">Excluir</button>
@@ -3140,15 +3171,20 @@ const V = {
     const totalQ = items.reduce((s, x) => s + (qMap[x.id]?.q || 0), 0);
     const totalA = items.reduce((s, x) => s + (qMap[x.id]?.a || 0), 0);
     const totalAcc = totalQ ? Math.round(totalA / totalQ * 100) + '%' : '—';
+    const disGoal = Number(c.disQGoals?.[dis]) || 0;
+    const disGoalPct = disGoal ? Math.min(100, Math.round(totalQ / disGoal * 100)) : 0;
 
     return `<tr class="pl-dis-hd">
       <td colspan="${cols}" style="background:color-mix(in srgb,${col} 12%,var(--card))">
-        <button type="button" class="pl-dis-btn" data-a="plToggleDis" data-id="${esc(c.id+'|'+dis)}">
-          <span style="transform:${open?'rotate(90deg)':'none'};display:inline-block;transition:.15s">▸</span>
-          <span class="pl-dot" style="background:${col}"></span>
-          <span>${esc(dis)}</span>
-          <span class="mut" style="margin-left:auto;font-size:12px;font-weight:500">${teoDone}/${items.length} estudados</span>
-        </button>
+        <div style="display:flex;align-items:center;gap:8px;padding-right:10px">
+          <button type="button" class="pl-dis-btn" style="flex:1" data-a="plToggleDis" data-id="${esc(c.id+'|'+dis)}">
+            <span style="transform:${open?'rotate(90deg)':'none'};display:inline-block;transition:.15s">▸</span>
+            <span class="pl-dot" style="background:${col}"></span>
+            <span>${esc(dis)}</span>
+            <span class="mut" style="margin-left:auto;font-size:12px;font-weight:500">${teoDone}/${items.length} estudados${disGoal?` • Q: ${totalQ}/${disGoal} (${disGoalPct}%)`:''}</span>
+          </button>
+          <button type="button" class="sm g" style="padding:3px 8px;font-size:11px;flex-shrink:0" data-a="plOpenDisQGoal" data-id="${esc(c.id+'|'+dis)}" title="Definir meta de questões para esta disciplina">${disGoal?`🎯 ${disGoal}q`:'+ Meta Q'}</button>
+        </div>
       </td>
     </tr>
     ${open ? `<tr>
@@ -4771,9 +4807,10 @@ const A = {
     });
     modal = {
       title: isEdit ? `Editar ${metaTag(m)}` : 'Nova Meta da Planilha',
-      body:`<div class="grid g-2 mb">
+      body:`<div class="grid g-3 mb">
         <label class="field">Número da Meta<input id="pmNum" type="number" min="1" value="${m.num||1}"></label>
         <label class="field">Título (opcional)<input id="pmNome" value="${esc(m.nome||'')}" placeholder="Ex.: Art. 5º e Nacionalidade"></label>
+        <label class="field">Meta de questões<input id="pmQGoal" type="number" min="0" value="${m.qGoal||''}" placeholder="Ex.: 30"></label>
       </div>
       <div class="mut" style="font-size:12px;margin-bottom:6px">Marque os assuntos desta meta (um assunto pode pertencer a mais de uma meta):</div>
       <div class="meta-pick-list">
@@ -4798,14 +4835,15 @@ const A = {
     c.metas = Array.isArray(c.metas) ? c.metas : [];
     const num = Math.max(1, +val('pmNum') || 1);
     const nome = val('pmNome');
+    const qGoal = Math.max(0, +val('pmQGoal') || 0);
     const topics = $$('.pm-chk:checked').map(el => el.value);
     if(!topics.length){ toast('Selecione pelo menos 1 assunto para a meta.', 'err'); return; }
     let affected = [...topics];
     if(mid){
       const m = c.metas.find(x => x.id === mid);
-      if(m){ affected = [...new Set([...(m.topics||[]), ...topics])]; m.num = num; m.nome = nome; m.topics = topics; }
+      if(m){ affected = [...new Set([...(m.topics||[]), ...topics])]; m.num = num; m.nome = nome; m.qGoal = qGoal; m.topics = topics; }
     } else {
-      c.metas.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,6), num, nome, topics, done:false, doneAt:''});
+      c.metas.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,6), num, nome, qGoal, topics, done:false, doneAt:''});
     }
     syncTopicsFromMetas(c, affected);
     modal = null; save(); render();
@@ -4816,6 +4854,27 @@ const A = {
     const c = S.cs.find(x => x.id === cid); if(!c) return;
     c.metas = (c.metas || []).filter(x => x.id !== mid);
     save(); render(); toast('Meta removida.', 'info');
+  },
+  plOpenDisQGoal(payload){
+    const [cid, dis] = String(payload||'').split('|');
+    const c = S.cs.find(x => x.id === cid); if(!c) return;
+    const cur = Number(c.disQGoals?.[dis]) || '';
+    modal = {
+      title:'Meta de questões — ' + dis,
+      body:`<label class="field">Quantidade de questões desejada (0 para remover)<input id="dqVal" type="number" min="0" value="${cur}" placeholder="Ex.: 50"></label>`,
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="plSaveDisQGoal" data-id="${esc(cid+'|'+dis)}">${ICONS.check} Salvar meta</button>`
+    };
+    renderModal();
+    setTimeout(() => $('#dqVal')?.focus(), 50);
+  },
+  plSaveDisQGoal(payload){
+    const [cid, dis] = String(payload||'').split('|');
+    const c = S.cs.find(x => x.id === cid); if(!c) return;
+    c.disQGoals = (c.disQGoals && typeof c.disQGoals === 'object') ? c.disQGoals : {};
+    const v = Math.max(0, +val('dqVal') || 0);
+    if(v > 0) c.disQGoals[dis] = v; else delete c.disQGoals[dis];
+    modal = null; save(); render();
+    toast(v > 0 ? `Meta de ${v} questões definida para ${dis}!` : `Meta de questões removida de ${dis}.`, 'ok');
   },
   plAutoMetas(cid){
     const c = S.cs.find(x => x.id === cid); if(!c) return;
@@ -5181,6 +5240,7 @@ document.addEventListener('keydown', e => {
 });
 
 CATALOGO.forEach(getTplMeta);
+recordUsageDay();
 render();
 initCloudAuth();
 function renderUpdBanner(){

@@ -5910,6 +5910,20 @@ async function checkAppChangelog(forceShow=false){
   } catch(e){}
 }
 
+window.syncOnReconnect = async function(){
+  if(!cloud.user || !isApproved() || isTestMode()) return;
+  toast('Conexão restabelecida — sincronizando seus estudos na nuvem…', 'info');
+  const ok = await pushToCloud(false);
+  if(ok) checkAppChangelog(false);
+};
+window.addEventListener('online', () => { window.syncOnReconnect(); });
+window.addEventListener('offline', () => {
+  if(cloud.user && isApproved()){
+    cloud.status = 'err'; cloud.err = 'Sem internet (salvo neste aparelho)'; updateCloudWidgets();
+    toast('Você está offline. Pode continuar estudando — tudo será sincronizado quando a internet voltar!', 'info');
+  }
+});
+
 CATALOGO.forEach(getTplMeta);
 recordUsageDay();
 render();

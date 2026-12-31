@@ -621,6 +621,53 @@ html[data-theme="light"] .onb-num{
   background:rgba(161,116,255,.11);border:1px solid rgba(161,116,255,.26);
   color:var(--tx)
 }
+
+/* Tour Interativo de Primeiro Acesso */
+.tour-bg{
+  position:fixed;inset:0;z-index:140;
+  background:rgba(4,7,20,.64);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+  animation:fadeIn .2s ease
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.tour-spot{
+  position:relative;z-index:145!important;
+  box-shadow:0 0 0 3px var(--cy),0 0 28px rgba(53,214,238,.45)!important;
+  border-radius:12px!important;transition:box-shadow .25s ease
+}
+.tour-card{
+  width:100%;max-width:440px;background:var(--card);
+  border:1px solid rgba(77,107,255,.45);border-radius:22px;padding:24px;
+  box-shadow:0 24px 64px rgba(0,0,0,.55);position:relative;z-index:146;
+  animation:slideUp .22s ease
+}
+html[data-theme="light"] .tour-card{
+  background:#ffffff;border-color:rgba(37,99,235,.32);
+  box-shadow:0 22px 54px rgba(15,23,60,.22)
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tour-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tour-step-lbl{font-size:11.5px;font-weight:700;color:var(--cy);letter-spacing:.4px;text-transform:uppercase}
+html[data-theme="light"] .tour-step-lbl{color:var(--blue)}
+.tour-close{
+  background:transparent;border:0;color:var(--mut);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:8px
+}
+.tour-close:hover{color:var(--tx);background:var(--surface)}
+.tour-ico{
+  width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(77,107,255,.22),rgba(53,214,238,.16));
+  border:1px solid rgba(53,214,238,.35);color:var(--cy)
+}
+html[data-theme="light"] .tour-ico{
+  background:linear-gradient(135deg,#e0ecff,#ede9fe);border-color:rgba(37,99,235,.26);color:#1d4ed8
+}
+.tour-ico svg{width:24px;height:24px}
+.tour-card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.2px}
+.tour-card p{margin:0 0 18px;font-size:13.5px;color:var(--mut);line-height:1.55}
+.tour-dots{display:flex;align-items:center;gap:6px;margin-bottom:16px}
+.tour-dot{width:7px;height:7px;border-radius:999px;background:var(--line);transition:.2s ease}
+.tour-dot.on{width:22px;background:var(--grad)}
+.tour-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
 .auth-brand .brand-mark{
   width:88px;height:88px;border-radius:22px;margin-bottom:14px;padding:9px;
@@ -4155,7 +4202,7 @@ const V = {
   </div>` : ''}
   <div class="between mut" style="font-size:12px;padding:6px 4px 0">
     <span><b>SUA APROVAÇÃO</b> v${APP_VERSION} • Dados isolados por conta com segurança em nuvem</span>
-    <span><a href="landing.html" style="font-size:12px;margin-right:10px">Ver página de planos</a><button type="button" class="sm g" style="border:0;padding:2px 6px" data-a="openLegal">Termos e Privacidade</button></span>
+    <span><button type="button" class="sm g" style="border:0;padding:2px 6px;margin-right:6px" data-a="startTour">Rever tutorial</button><a href="landing.html" style="font-size:12px;margin-right:10px">Ver página de planos</a><button type="button" class="sm g" style="border:0;padding:2px 6px" data-a="openLegal">Termos e Privacidade</button></span>
   </div>`;
 }
 };
@@ -4620,6 +4667,7 @@ function render(){
   $('#app').innerHTML = printHd + modeBanner + trialBanner + V[view]();
   renderUpdBanner();
   renderModal();
+  renderTour();
   tick();
 }
 
@@ -5532,7 +5580,15 @@ const A = {
     toast('Relatório .csv exportado!', 'ok');
   },
   askReset(){ openConfirmModal('Zerar todos os dados', 'Isso apagará permanentemente todos os concursos, assuntos e histórico de estudos deste navegador. Recomendamos baixar um backup antes.', 'resetAll'); },
-  resetAll(){ S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:S.theme, foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18}; modal = null; save(); render(); toast('Dados zerados.', 'info'); }
+  resetAll(){ S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:S.theme, foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18}; modal = null; save(); render(); toast('Dados zerados.', 'info'); },
+  startTour(){ tourIdx = 0; renderTour(); },
+  tourNext(){ if(tourIdx < TOUR_STEPS.length - 1){ tourIdx++; renderTour(); } else A.tourEnd(); },
+  tourPrev(){ if(tourIdx > 0){ tourIdx--; renderTour(); } },
+  tourEnd(){
+    tourIdx = -1;
+    try { localStorage.setItem(TOUR_KEY, '1'); } catch(e){}
+    renderTour();
+  }
 };
 
 /* ==================== EVENTOS ==================== */
@@ -5692,6 +5748,11 @@ document.addEventListener('drop', async e => {
 });
 
 document.addEventListener('keydown', e => {
+  if(tourIdx >= 0){
+    if(e.key === 'Escape'){ A.tourEnd(); return; }
+    if(e.key === 'ArrowRight'){ A.tourNext(); return; }
+    if(e.key === 'ArrowLeft'){ A.tourPrev(); return; }
+  }
   if(e.key === 'Escape' && modal){ modal = null; renderModal(); }
   if(e.key === 'Enter' && (e.target.id === 'authEmail' || e.target.id === 'authPass')){
     e.preventDefault();
@@ -5699,10 +5760,112 @@ document.addEventListener('keydown', e => {
   }
 });
 
+/* ==================== TOUR INTERATIVO DE PRIMEIRO ACESSO ==================== */
+const TOUR_KEY = 'sua_tour_done_v1';
+let tourIdx = -1;
+const TOUR_STEPS = [
+  {
+    sel:'',
+    ico:LOGO_IMG,
+    isLogo:true,
+    title:'Bem-vindo ao SUA APROVAÇÃO!',
+    text:'Em menos de 30 segundos vamos te mostrar como aproveitar um único estudo em vários concursos, organizar suas metas e acompanhar sua evolução.'
+  },
+  {
+    sel:'[data-v="Concursos"]',
+    ico:ICONS.award,
+    title:'1. Escolha seus Concursos',
+    text:'Acesse 38 modelos prontos baseados em editais reais (TRT, BACEN, RFB, AGU, PC-TO, MPU, INSS e mais). Assuntos em comum são conectados automaticamente entre eles.'
+  },
+  {
+    sel:'[data-v="Planilha"]',
+    ico:ICONS.grid,
+    title:'2. Planilha & Metas Inteligentes',
+    text:'Acompanhe teoria, revisões e Caderno de Erros por disciplina. Se um tema estiver em mais de uma meta, o painel avisa e só conclui quando todas forem finalizadas.'
+  },
+  {
+    sel:'[data-v="Ciclo"]',
+    ico:ICONS.refresh,
+    title:'3. Ciclo de Estudos Automático',
+    text:'Sem dúvida do que estudar hoje: o Ciclo calcula a ordem ideal e a carga horária considerando o peso do edital e seu desempenho real.'
+  },
+  {
+    sel:'[data-v="Registrar"]',
+    ico:ICONS.clock,
+    title:'4. Cronômetro & Constância (≥10q)',
+    text:'Inicie o timer aqui (ele continua flutuando em qualquer aba!) e anote suas questões. Faça pelo menos 10 questões/dia para manter sua Constância no mapa de calor.'
+  },
+  {
+    sel:'[data-v="Revisões"]',
+    ico:ICONS.repeat,
+    title:'5. Revisões & Caderno de Erros',
+    text:'O app agenda revisões espaçadas automaticamente e reúne no Caderno de Erros tudo o que ficou abaixo de 60% ou foi marcado na Planilha.'
+  },
+  {
+    sel:'[data-v="Dados"]',
+    ico:ICONS.cloud,
+    title:'Tudo salvo na nuvem!',
+    text:'Configure suas metas diárias, tema claro/escuro e backups em Dados. Você pode rever este tour a qualquer momento clicando em "Rever tutorial" no rodapé de Dados.'
+  }
+];
+function clearTourSpot(){
+  document.querySelectorAll('.tour-spot').forEach(el => el.classList.remove('tour-spot'));
+}
+function renderTour(){
+  clearTourSpot();
+  let root = document.getElementById('tourRoot');
+  const allowed = cloud.user && isApproved() && !isTestMode();
+  if(tourIdx < 0 || !allowed){
+    if(root) root.remove();
+    return;
+  }
+  const st = TOUR_STEPS[tourIdx];
+  if(!st){ A.tourEnd(); return; }
+  if(st.sel){
+    const target = document.querySelector(st.sel);
+    if(target){
+      target.classList.add('tour-spot');
+      try { target.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'}); } catch(e){}
+    }
+  }
+  if(!root){
+    root = document.createElement('div');
+    root.id = 'tourRoot';
+    root.className = 'tour-bg no-print';
+    document.body.appendChild(root);
+  }
+  const isLast = tourIdx === TOUR_STEPS.length - 1;
+  root.innerHTML = `<div class="tour-card" role="dialog" aria-modal="true" aria-label="Guia rápido">
+    <div class="tour-top">
+      <span class="tour-step-lbl">Passo ${tourIdx + 1} de ${TOUR_STEPS.length}</span>
+      <button type="button" class="tour-close" data-a="tourEnd">Pular ×</button>
+    </div>
+    <div class="tour-ico" ${st.isLogo?'style="padding:7px;background:linear-gradient(145deg,#0c1533,#080d22);border-color:rgba(64,132,255,.45)"':''}>${st.ico}</div>
+    <h3>${st.title}</h3>
+    <p>${st.text}</p>
+    <div class="tour-dots">${TOUR_STEPS.map((_, i) => `<span class="tour-dot ${i===tourIdx?'on':''}"></span>`).join('')}</div>
+    <div class="tour-foot">
+      <button type="button" class="g sm" data-a="tourPrev" ${tourIdx===0?'disabled':''}>← Anterior</button>
+      <button type="button" class="p sm" data-a="tourNext">${isLast?'Começar a estudar!':'Próximo →'}</button>
+    </div>
+  </div>`;
+}
+function maybeAutoStartTour(){
+  try {
+    if(localStorage.getItem(TOUR_KEY)) return;
+  } catch(e){ return; }
+  if(cloud.user && isApproved() && !isTestMode()){
+    setTimeout(() => {
+      try { if(!localStorage.getItem(TOUR_KEY) && tourIdx < 0){ tourIdx = 0; renderTour(); } } catch(e){}
+    }, 650);
+  }
+}
+
 CATALOGO.forEach(getTplMeta);
 recordUsageDay();
 render();
 initCloudAuth();
+maybeAutoStartTour();
 function renderUpdBanner(){
   let el = document.getElementById('updBanner');
   if(!waitingSw){ if(el) el.remove(); return; }

@@ -681,7 +681,7 @@ const NAV = [
 ];
 
 /* ==================== ESTADO & PERSISTÊNCIA ==================== */
-let S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:'dark', foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18};
+let S = {cs:[], ts:{}, log:[], goal:3, qGoalDay:30, masteryMin:70, theme:'dark', foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18, usageDays:[]};
 let simTab = 'sim';
 let plCollapsed = {};
 let waitingSw = null;
@@ -708,6 +708,7 @@ function migrate(x){
     ts: x.ts && typeof x.ts === 'object' ? x.ts : {},
     log: Array.isArray(x.log) ? x.log : [],
     goal: Number(x.goal) > 0 ? Number(x.goal) : 3,
+    qGoalDay: Number(x.qGoalDay) >= 0 ? Number(x.qGoalDay) : 30,
     masteryMin: Number(x.masteryMin) >= 10 && Number(x.masteryMin) <= 100 ? Number(x.masteryMin) : 70,
     theme: x.theme === 'light' ? 'light' : 'dark',
     foco: x.foco || null,
@@ -2662,6 +2663,9 @@ const V = {
   const totQ = S.log.reduce((s, l) => s + (l.q || 0), 0);
   const totA = S.log.reduce((s, l) => s + (l.a || 0), 0);
   const acc = totQ ? Math.round(totA / totQ * 100) : null;
+  const qToday = S.log.filter(l => l.d === T).reduce((s, l) => s + (Number(l.q) || 0), 0);
+  const qGoalDay = Number(S.qGoalDay) || 30;
+  const qGoalPct = Math.min(100, Math.round(qToday / qGoalDay * 100));
   const all = union();
   const domAll = all.filter(i => done(S.ts[i])).length;
   const shAll = sharedIds();
@@ -2696,7 +2700,8 @@ const V = {
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Taxa de Acertos</span><span class="kpi-ico" style="color:var(--pur);background:rgba(161,116,255,.14)">${ICONS.chart}</span></div>
       <div class="kpi-val">${acc!==null?acc+'%':'—'}</div>
-      <span class="kpi-sub">${totQ?`${totA} de ${totQ} questões`:'Registre questões para medir'}</span>
+      ${bar(qGoalPct,'sm')}
+      <span class="kpi-sub">Hoje: <b>${qToday}/${qGoalDay}q</b> (${qGoalPct}%) • Geral: ${totQ?`${totA}/${totQ}`:'sem registros'}</span>
     </div>
     <div class="kpi" style="cursor:pointer" data-v="Revisões">
       <div class="kpi-top"><span class="kpi-lbl">Revisões Pendentes</span><span class="kpi-ico" style="color:${revs.length?'var(--red)':'var(--green)'};background:${revs.length?'rgba(251,113,133,.14)':'rgba(52,211,153,.14)'}">${ICONS.repeat}</span></div>
@@ -3124,6 +3129,8 @@ const V = {
     </div>` : `<p class="mut" style="margin:10px 0 0;font-size:12.5px">Crie metas agrupando assuntos (você pode colocar o mesmo assunto em mais de uma meta — o painel avisa e só conclui quando todas forem finalizadas). Clique em <b>+ Nova Meta</b> ou em <b>Gerar Metas Auto</b>.</p>`}
   </div>`;
 
+  const qTodayPl = (S.log || []).filter(l => l.d === day()).reduce((s, l) => s + (Number(l.q) || 0), 0);
+  const qGoalDayPl = Number(S.qGoalDay) || 30;
   const head = `<div class="card mb">
     <div class="between" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
       <div class="flex" style="gap:10px;flex-wrap:wrap">
@@ -3132,6 +3139,7 @@ const V = {
         </select>
         <span class="badge blue">${c.t.length} assuntos</span>
         <span class="badge pur">${disNames.length} disciplinas</span>
+        <button type="button" class="badge click ${qTodayPl>=qGoalDayPl?'green':'amber'}" data-a="openDayQGoal" title="Clique para alterar sua meta diária de questões">🎯 Hoje: ${qTodayPl}/${qGoalDayPl} questões</button>
       </div>
       <div class="flex" style="gap:6px">
         ${nRevs < 5 ? `<button class="sm p" data-a="plAddRev">+ Revisão ${nRevs+1}</button>` : ''}
@@ -3749,8 +3757,9 @@ const V = {
   return authCard + adminCard + `<div class="grid g-2 mb">
     <div class="card">
       <h2>Preferências Gerais</h2>
-      <div class="grid g-2 mt">
+      <div class="grid g-3 mt">
         <label class="field">Meta diária (horas)<input id="pGoal" type="number" step="0.5" min="0.5" max="16" value="${S.goal}"></label>
+        <label class="field">Meta diária (questões)<input id="pQGoal" type="number" min="1" max="500" value="${Number(S.qGoalDay)||30}"></label>
         <label class="field">Domínio mínimo (%)<input id="pMast" type="number" min="50" max="100" value="${S.masteryMin}"></label>
       </div>
       <div class="flex mt">
@@ -5038,8 +5047,23 @@ const A = {
 
   savePrefs(){
     S.goal = Math.max(0.5, +val('pGoal') || 3);
+    S.qGoalDay = Math.max(1, +val('pQGoal') || 30);
     S.masteryMin = Math.min(100, Math.max(50, +val('pMast') || 70));
     save(); render(); toast('Preferências salvas!', 'ok');
+  },
+  openDayQGoal(){
+    modal = {
+      title:'Meta diária de questões',
+      body:`<label class="field">Quantas questões você quer fazer por dia de estudo?<input id="dqDayVal" type="number" min="1" max="500" value="${Number(S.qGoalDay)||30}"></label>`,
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="saveDayQGoal">${ICONS.check} Salvar</button>`
+    };
+    renderModal();
+    setTimeout(() => $('#dqDayVal')?.focus(), 50);
+  },
+  saveDayQGoal(){
+    S.qGoalDay = Math.max(1, +val('dqDayVal') || 30);
+    modal = null; save(); render();
+    toast(`Meta diária atualizada para ${S.qGoalDay} questões!`, 'ok');
   },
   copyBk(){
     const ta = $('#bkTxt'); if(!ta) return;

@@ -688,7 +688,7 @@ const NAV = [
 ];
 
 /* ==================== ESTADO & PERSISTÊNCIA ==================== */
-let S = {cs:[], ts:{}, log:[], goal:3, qGoalDay:30, masteryMin:70, theme:'dark', foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18, usageDays:[]};
+let S = {cs:[], ts:{}, log:[], goal:3, qGoalDay:30, blockMin:50, goalByDay:{}, masteryMin:70, theme:'dark', foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18, usageDays:[]};
 let simTab = 'sim';
 let plCollapsed = {};
 let waitingSw = null;
@@ -716,6 +716,8 @@ function migrate(x){
     log: Array.isArray(x.log) ? x.log : [],
     goal: Number(x.goal) > 0 ? Number(x.goal) : 3,
     qGoalDay: Number(x.qGoalDay) >= 0 ? Number(x.qGoalDay) : 30,
+    blockMin: Math.min(240, Math.max(15, Number(x.blockMin) || 50)),
+    goalByDay: (x.goalByDay && typeof x.goalByDay === 'object') ? x.goalByDay : {},
     masteryMin: Number(x.masteryMin) >= 10 && Number(x.masteryMin) <= 100 ? Number(x.masteryMin) : 70,
     theme: x.theme === 'light' ? 'light' : 'dark',
     foco: x.foco || null,
@@ -1206,6 +1208,24 @@ function calcUsageStreak(){
     prevD = x;
   });
   return {cur, best};
+}
+function getGoalHoursForDate(dateStr = day()){
+  const wd = new Date(dateStr + 'T12:00').getDay();
+  const ov = S.goalByDay?.[wd];
+  if(ov !== undefined && ov !== null && ov !== '' && !isNaN(Number(ov))) return Math.max(0, Number(ov));
+  return Math.max(0.25, Number(S.goal) || 3);
+}
+function getWeeklyGoalHours(){
+  let sum = 0;
+  for(let wd = 0; wd < 7; wd++){
+    const ov = S.goalByDay?.[wd];
+    sum += (ov !== undefined && ov !== null && ov !== '' && !isNaN(Number(ov))) ? Math.max(0, Number(ov)) : Math.max(0.25, Number(S.goal) || 3);
+  }
+  return +sum.toFixed(2);
+}
+function getTodayQGoal(dateStr = day()){
+  const h = getGoalHoursForDate(dateStr);
+  return h <= 0 ? 0 : (Number(S.qGoalDay) || 30);
 }
 
 function statusBadge(c, f){
@@ -2673,18 +2693,19 @@ const V = {
   const sumMin = arr => arr.reduce((s, l) => s + (l.min || 0), 0);
   const totMin = sumMin(S.log);
   const wkMin = sumMin(S.log.filter(l => l.d > add(T, -7)));
-  const wkGoalH = Math.max(0.5, +(S.goal * 7).toFixed(1));
-  const wkGoalPct = Math.min(100, Math.round(wkMin / (wkGoalH * 60) * 100));
+  const wkGoalH = getWeeklyGoalHours();
+  const wkGoalPct = wkGoalH > 0 ? Math.min(100, Math.round(wkMin / (wkGoalH * 60) * 100)) : 0;
   const todayMin = sumMin(S.log.filter(l => l.d === T));
-  const goalPct = Math.min(100, Math.round(todayMin / (S.goal * 60) * 100));
+  const todayGoalH = getGoalHoursForDate(T);
+  const goalPct = todayGoalH > 0 ? Math.min(100, Math.round(todayMin / (todayGoalH * 60) * 100)) : 100;
   const streak = calcStreak();
   const uStreak = calcUsageStreak();
   const totQ = S.log.reduce((s, l) => s + (l.q || 0), 0);
   const totA = S.log.reduce((s, l) => s + (l.a || 0), 0);
   const acc = totQ ? Math.round(totA / totQ * 100) : null;
   const qToday = S.log.filter(l => l.d === T).reduce((s, l) => s + (Number(l.q) || 0), 0);
-  const qGoalDay = Number(S.qGoalDay) || 30;
-  const qGoalPct = Math.min(100, Math.round(qToday / qGoalDay * 100));
+  const qGoalDay = getTodayQGoal(T);
+  const qGoalPct = qGoalDay > 0 ? Math.min(100, Math.round(qToday / qGoalDay * 100)) : 100;
   const all = union();
   const domAll = all.filter(i => done(S.ts[i])).length;
   const shAll = sharedIds();
@@ -2698,7 +2719,7 @@ const V = {
       <div class="kpi-top"><span class="kpi-lbl">Meta de Hoje</span><span class="kpi-ico">${ICONS.target}</span></div>
       <div class="kpi-val">${hrsShort(todayMin)}</div>
       ${bar(goalPct,'sm')}
-      <span class="kpi-sub">${goalPct}% da meta diária (${S.goal}h)</span>
+      <span class="kpi-sub">${todayGoalH > 0 ? `${goalPct}% da meta de hoje (${todayGoalH}h • blocos ${S.blockMin||50}m)` : 'Dia de descanso configurado (0h)'}</span>
     </div>
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-lbl">Últimos 7 Dias</span><span class="kpi-ico" style="color:var(--blue)">${ICONS.clock}</span></div>
@@ -2720,7 +2741,7 @@ const V = {
       <div class="kpi-top"><span class="kpi-lbl">Taxa de Acertos</span><span class="kpi-ico" style="color:var(--pur);background:rgba(161,116,255,.14)">${ICONS.chart}</span></div>
       <div class="kpi-val">${acc!==null?acc+'%':'—'}</div>
       ${bar(qGoalPct,'sm')}
-      <span class="kpi-sub">Hoje: <b>${qToday}/${qGoalDay}q</b> (${qGoalPct}%) • Geral: ${totQ?`${totA}/${totQ}`:'sem registros'}</span>
+      <span class="kpi-sub">${qGoalDay > 0 ? `Hoje: <b>${qToday}/${qGoalDay}q</b> (${qGoalPct}%) • Geral: ${totQ?`${totA}/${totQ}`:'sem registros'}` : `Descanso hoje • Geral: ${totQ?`${totA}/${totQ}`:'sem registros'}`}</span>
     </div>
     <div class="kpi" style="cursor:pointer" data-v="Revisões">
       <div class="kpi-top"><span class="kpi-lbl">Revisões Pendentes</span><span class="kpi-ico" style="color:${revs.length?'var(--red)':'var(--green)'};background:${revs.length?'rgba(251,113,133,.14)':'rgba(52,211,153,.14)'}">${ICONS.repeat}</span></div>
@@ -3776,12 +3797,24 @@ const V = {
   return authCard + adminCard + `<div class="grid g-2 mb">
     <div class="card">
       <h2>Preferências Gerais</h2>
-      <div class="grid g-3 mt">
-        <label class="field">Meta diária (horas)<input id="pGoal" type="number" step="0.5" min="0.5" max="16" value="${S.goal}"></label>
-        <label class="field">Meta diária (questões)<input id="pQGoal" type="number" min="1" max="500" value="${Number(S.qGoalDay)||30}"></label>
+      <div class="grid g-2 mt">
+        <label class="field">Meta diária padrão (horas)<input id="pGoal" type="number" step="0.25" min="0.25" max="16" value="${S.goal}"></label>
+        <label class="field">Meta diária (questões)<input id="pQGoal" type="number" min="0" max="500" value="${Number(S.qGoalDay)??30}"></label>
+        <label class="field">Duração média do bloco/meta (min)<input id="pBlock" type="number" step="5" min="15" max="240" value="${Number(S.blockMin)||50}"></label>
         <label class="field">Domínio mínimo (%)<input id="pMast" type="number" min="50" max="100" value="${S.masteryMin}"></label>
       </div>
-      <div class="flex mt">
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--cy)">Personalizar horas por dia da semana (opcional)</summary>
+        <p class="mut" style="font-size:11.5px;margin:6px 0 8px">Deixe em branco para usar o padrão (${S.goal}h). Coloque <b>0</b> para dia de descanso.</p>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">
+          ${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((lbl, i) => {
+            const ov = S.goalByDay?.[i];
+            return `<label class="field" style="font-size:11px;text-align:center">${lbl}<input class="p-gday" data-wd="${i}" type="number" step="0.25" min="0" max="16" value="${ov!==undefined&&ov!==null&&ov!==''?ov:''}" placeholder="${S.goal}" style="padding:6px 4px;text-align:center"></label>`;
+          }).join('')}
+        </div>
+      </details>
+      <div class="between mt" style="flex-wrap:wrap;gap:8px">
+        <span class="badge blue">Semana: ${getWeeklyGoalHours()}h (≈ ${Math.round(getWeeklyGoalHours()*60/(Number(S.blockMin)||50))} blocos de ${Number(S.blockMin)||50}m)</span>
         <button class="p" data-a="savePrefs">Salvar preferências</button>
       </div>
     </div>
@@ -5115,9 +5148,16 @@ const A = {
   setSim(n){ sim = +n || null; render(); },
 
   savePrefs(){
-    S.goal = Math.max(0.5, +val('pGoal') || 3);
-    S.qGoalDay = Math.max(1, +val('pQGoal') || 30);
+    S.goal = Math.max(0.25, +val('pGoal') || 3);
+    S.qGoalDay = Math.max(0, +val('pQGoal') || 0);
+    S.blockMin = Math.min(240, Math.max(15, +val('pBlock') || 50));
     S.masteryMin = Math.min(100, Math.max(50, +val('pMast') || 70));
+    const gMap = {};
+    $$('.p-gday').forEach(el => {
+      const raw = el.value.trim();
+      if(raw !== '' && !isNaN(Number(raw))) gMap[el.dataset.wd] = Math.max(0, Number(raw));
+    });
+    S.goalByDay = gMap;
     save(); render(); toast('Preferências salvas!', 'ok');
   },
   openDayQGoal(){

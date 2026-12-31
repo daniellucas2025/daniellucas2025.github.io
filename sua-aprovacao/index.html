@@ -1358,7 +1358,6 @@ Princípios e fontes; Direitos constitucionais dos trabalhadores; Relação de t
 Direito Processual do Trabalho:
 Organização e competência da Justiça do Trabalho; Serviços auxiliares; Princípios do processo do trabalho; Atos, termos e prazos; Custas e emolumentos; Partes, procuradores, assistência e honorários; Audiências, revelia e confissão; Dissídios individuais e reclamação; Procedimentos ordinário e sumaríssimo; Execução, embargos e arrematação; Recursos trabalhistas; Processo eletrônico`;
 
-const ESTRATEGIA_ABERTOS = 'https://concursos.estrategia.com/portal/concursos-abertos/';
 
 const BAS_BACEN_AUD = `Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Coesão e coerência; Semântica; Ortografia oficial e acentuação gráfica; Classes de palavras e morfossintaxe; Sintaxe da oração e do período; Concordância nominal e verbal; Regência nominal e verbal; Crase; Pontuação; Reescrita e equivalência de frases
@@ -1403,7 +1402,7 @@ Normas fundamentais; Jurisdição, ação e competência; Partes, litisconsórci
       nome:`TRT-${n} (${uf}) — Técnico Judiciário (TJAA)`, area:'Tribunais',
       banca:'Técnico Judiciário — Área Administrativa (TJAA)', bancaEx:'FCC', escolaridade:'Superior',
       prova, meta:add(prova,-30), remuneracao:'R$ 9.776,71',
-      ref:`Edital 01/2026 TRT-${n} (FCC) • Prova em ${br(prova)} • ${qg}q Gerais (peso 1) + ${qe}q Específicas (peso ${pesoE})`, link:ESTRATEGIA_ABERTOS,
+      ref:`Edital 01/2026 TRT-${n} (FCC) • Prova em ${br(prova)} • ${qg}q Gerais (peso 1) + ${qe}q Específicas (peso ${pesoE})`,
       info:`Estudo antecipado conforme o Anexo II. Prova em ${br(prova)} + Redação (mesmo dia). Cargo de nível superior.`,
       basic: basic(`TRT-${n}`), spec: tjSpec
     },
@@ -1412,7 +1411,7 @@ Normas fundamentais; Jurisdição, ação e competência; Partes, litisconsórci
       nome:`TRT-${n} (${uf}) — Analista Judiciário (AJAJ)`, area:'Tribunais',
       banca:'Analista Judiciário — Área Judiciária (AJAJ — Direito)', bancaEx:'FCC', escolaridade:'Superior',
       prova, meta:add(prova,-30), remuneracao:'R$ 16.040,88',
-      ref:`Edital 01/2026 TRT-${n} (FCC) • Prova em ${br(prova)} • ${qg}q Gerais (peso 1) + ${qe}q Específicas (peso ${pesoE})`, link:ESTRATEGIA_ABERTOS,
+      ref:`Edital 01/2026 TRT-${n} (FCC) • Prova em ${br(prova)} • ${qg}q Gerais (peso 1) + ${qe}q Específicas (peso ${pesoE})`,
       info:`Privativo de Bacharel em Direito • Estudo de Caso (mesmo dia) • Prova em ${br(prova)}.`,
       basic: basic(`TRT-${n}`), spec: ajSpec
     }
@@ -1428,7 +1427,7 @@ const CATALOGO = [
     nome:'BACEN — Técnico do Banco Central (Nível Médio)', area:'Bancária',
     banca:'Técnico do Banco Central — Suporte Técnico Administrativo', bancaEx:'FGV', escolaridade:'Médio',
     prova:'2027-04-11', meta:'2027-03-12', remuneracao:'R$ 8.300,00',
-    ref:'Edital nº 2/2026 BACEN (FGV — DOU 28/12/2026) • 50 vagas + CR', link:ESTRATEGIA_ABERTOS,
+    ref:'Edital nº 2/2026 BACEN (FGV — DOU 28/12/2026) • 50 vagas + CR',
     info:'Inscrições: 04/01 a 04/02/2027 (R$ 70) • 80 questões: 30 Gerais (peso 1) + 50 Específicas (peso 1,2) + Discursiva.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Coesão e coerência; Ortografia oficial e acentuação gráfica; Emprego das classes de palavras; Sintaxe da oração e do período; Pontuação; Concordância nominal e verbal; Regência nominal e verbal; Crase; Colocação pronominal; Reescrita e substituição de expressões
@@ -1456,7 +1455,7 @@ Política e gestão de segurança institucional e corporativa; Segurança físic
     nome:'BACEN — Auditor do Banco Central (Perfil 1: Supervisão)', area:'Bancária',
     banca:'Auditor do Banco Central — Perfil 1: Supervisão do SFN', bancaEx:'FGV', escolaridade:'Superior',
     prova:'2027-04-11', meta:'2027-03-12', remuneracao:'R$ 20.000,00',
-    ref:'Edital nº 1/2026 BACEN (FGV — DOU 28/12/2026) • 37 vagas Supervisão (100 total + CR)', link:ESTRATEGIA_ABERTOS,
+    ref:'Edital nº 1/2026 BACEN (FGV — DOU 28/12/2026) • 37 vagas Supervisão (100 total + CR)',
     info:'Inscrições: 04/01 a 04/02/2027 (R$ 100) • 90 questões: 30 Gerais + 60 Específicas (COSIF 12, SFN/SPB 12, Direito 20, Finanças 16) + Discursiva.',
     basic: BAS_BACEN_AUD,
     spec:`Contabilidade de Instituições Financeiras:
@@ -1473,7 +1472,7 @@ Matemática financeira aplicada e estrutura a termo das taxas de juros; Finança
     nome:'BACEN — Auditor do Banco Central (Perfil 3: Inteligência de Dados)', area:'TI e Dados',
     banca:'Auditor do Banco Central — Perfil 3: Inteligência de Dados', bancaEx:'FGV', escolaridade:'Superior',
     prova:'2027-04-11', meta:'2027-03-12', remuneracao:'R$ 20.000,00',
-    ref:'Edital nº 1/2026 BACEN (FGV — DOU 28/12/2026) • 38 vagas Inteligência de Dados (maior nº de vagas)', link:ESTRATEGIA_ABERTOS,
+    ref:'Edital nº 1/2026 BACEN (FGV — DOU 28/12/2026) • 38 vagas Inteligência de Dados (maior nº de vagas)',
     info:'Inscrições: 04/01 a 04/02/2027 (R$ 100) • 90 questões: 30 Gerais + 60 Específicas (Dados, Engenharia, Estatística/Econometria e IA) + Discursiva.',
     basic: BAS_BACEN_AUD,
     spec:`Fundamentos, Arquitetura, Modelagem e Bancos de Dados:
@@ -1492,7 +1491,7 @@ Aprendizado de máquina supervisionado (classificação e regressão) e não sup
     nome:'BACEN — Auditor do Banco Central (Perfil 2: Política Econômica)', area:'Bancária',
     banca:'Auditor do Banco Central — Perfil 2: Política Econômica', bancaEx:'FGV', escolaridade:'Superior',
     prova:'2027-04-11', meta:'2027-03-12', remuneracao:'R$ 20.000,00',
-    ref:'Edital nº 1/2026 BACEN (FGV — DOU 28/12/2026) • 10 vagas Política Econômica', link:ESTRATEGIA_ABERTOS,
+    ref:'Edital nº 1/2026 BACEN (FGV — DOU 28/12/2026) • 10 vagas Política Econômica',
     info:'Inscrições: 04/01 a 04/02/2027 (R$ 100) • 90 questões: 30 Gerais + 60 Específicas (Macro, Micro, Finanças e Econometria) + Discursiva.',
     basic: BAS_BACEN_AUD,
     spec:`Macroeconomia:
@@ -1511,7 +1510,7 @@ Probabilidade, distribuições e inferência estatística; Modelo clássico de r
     nome:'TRT-23 — Técnico Judiciário (Área Administrativa)', area:'Tribunais',
     banca:'Técnico Judiciário — Área Administrativa', bancaEx:'FCC', escolaridade:'Superior',
     prova:'2027-05-16', meta:'2027-04-16', remuneracao:'R$ 9.776,71',
-    ref:'Edital 01/2026 TRT-23 (FCC)', link:ESTRATEGIA_ABERTOS,
+    ref:'Edital 01/2026 TRT-23 (FCC)',
     info:'Básicos: 20q (peso 1) • Específicos: 40q (peso 3) • Redação (20 a 30 linhas).',
     basic: BAS_TRT,
     spec: CON_TRT + '\n' + TRAB_TRT + `\nAdministração Pública:
@@ -1522,7 +1521,7 @@ Estruturas organizacionais e departamentalização; Teorias das organizações; 
     nome:'TRT-23 — Analista Judiciário (Área Judiciária)', area:'Tribunais',
     banca:'Analista Judiciário — Área Judiciária (Direito)', bancaEx:'FCC', escolaridade:'Superior',
     prova:'2027-05-16', meta:'2027-04-16', remuneracao:'R$ 16.040,88',
-    ref:'Edital 01/2026 TRT-23 (FCC)', link:ESTRATEGIA_ABERTOS,
+    ref:'Edital 01/2026 TRT-23 (FCC)',
     info:'Básicos: 20q (peso 1) • Específicos: 40q (peso 3) • Estudo de caso.',
     basic: BAS_TRT,
     spec: CON_TRT + '\n' + TRAB_TRT + `\nDireito Civil:
@@ -1536,7 +1535,7 @@ Seguridade social; Regime próprio do servidor; Previdência complementar; Regim
     key:'tjsp-esc', nome:'TJ-SP — Escrevente Técnico Judiciário (Nível Médio)', area:'Tribunais',
     banca:'Escrevente Técnico Judiciário — Tribunal de Justiça de SP', bancaEx:'VUNESP', escolaridade:'Médio',
     remuneracao:'R$ 6.043,54 + auxílios',
-    ref:'Último Edital TJ-SP Escrevente (VUNESP) • 100q em 3 Blocos + Digitação', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital TJ-SP Escrevente (VUNESP) • 100q em 3 Blocos + Digitação',
     info:'Bloco I: Português (24q) • Bloco II: Direito (40q) • Bloco III: Atualidades, Matemática, Informática e RLM (36q).',
     basic:`Língua Portuguesa:
 Análise, compreensão e interpretação de textos verbais e não verbais; Ortografia oficial e acentuação gráfica; Classes de palavras e seu emprego; Concordância verbal e nominal; Regência verbal e nominal; Colocação pronominal; Crase; Pontuação; Sinônimos, antônimos, sentido próprio e figurado; Figuras de linguagem
@@ -1565,7 +1564,7 @@ Tomo I — Capítulo II: Seção I (Subseções I e II — função correcional)
     key:'trf-tj', nome:'TRF — Técnico Judiciário (Área Administrativa)', area:'Tribunais',
     banca:'Técnico Judiciário — Área Administrativa (Justiça Federal)', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 8.529,65 + benefícios',
-    ref:'Último Edital TRF-1 / TRF-6 (FGV) • Objetiva + Redação', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital TRF-1 / TRF-6 (FGV) • Objetiva + Redação',
     info:'Conhecimentos Gerais (Português, RLM, Sustentabilidade, Direitos Humanos/Acessibilidade) + Específicos (Administrativo, Constitucional, Adm. Pública, AFO, Contabilidade Pública e Penal).',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Coesão e coerência; Ortografia e acentuação; Morfossintaxe e classes de palavras; Pontuação; Concordância nominal e verbal; Regência nominal e verbal; Crase; Reescrita de frases
@@ -1592,7 +1591,7 @@ Aplicação da lei penal; Teoria do crime; Crimes contra a Fé Pública; Crimes 
     key:'trf-aj', nome:'TRF — Analista Judiciário (Área Judiciária — Direito)', area:'Tribunais',
     banca:'Analista Judiciário — Área Judiciária (AJAJ — Justiça Federal)', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 13.994,78 + benefícios',
-    ref:'Último Edital TRF-1 / TRF-6 (FGV) • Objetiva + Estudo de Caso', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital TRF-1 / TRF-6 (FGV) • Objetiva + Estudo de Caso',
     info:'Privativo de Bacharel em Direito • Núcleo completo da Justiça Federal (Constitucional, Administrativo, Civil, CPC, Penal, CPP, Tributário, Previdenciário e Ambiental).',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos complexos; Coesão, coerência e argumentação; Semântica; Morfossintaxe; Concordância, regência, crase e pontuação; Reescrita e equivalência de estruturas
@@ -1623,7 +1622,7 @@ Princípios constitucionais ambientais (Art. 225 CF); Competências ambientais (
     key:'tse-tj', nome:'TSE Unificado / TRE — Técnico Judiciário (Área Administrativa)', area:'Tribunais',
     banca:'Técnico Judiciário — Área Administrativa (Justiça Eleitoral)', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Superior',
     remuneracao:'R$ 8.529,65 + benefícios',
-    ref:'Último Edital TSE Unificado (CEBRASPE) • 120 itens (50 Básicos + 70 Específicos)', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital TSE Unificado (CEBRASPE) • 120 itens (50 Básicos + 70 Específicos)',
     info:'50 itens Básicos (peso 1) + 70 itens Específicos (peso 2) no padrão Certo/Errado.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia textual; Ortografia e acentuação; Emprego das classes de palavras; Sintaxe da oração e do período; Pontuação; Concordância e regência; Crase; Colocação pronominal; Reescrita de frases e correspondência oficial
@@ -1648,7 +1647,7 @@ Regime Jurídico (Lei 8.112/1990); Plano de Carreiras do PJU (Lei 11.416/2006); 
     key:'tse-aj', nome:'TSE Unificado / TRE — Analista Judiciário (Área Judiciária)', area:'Tribunais',
     banca:'Analista Judiciário — Área Judiciária (Direito — Justiça Eleitoral)', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Superior',
     remuneracao:'R$ 13.994,78 + benefícios',
-    ref:'Último Edital TSE Unificado (CEBRASPE) • 120 itens + Discursiva', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital TSE Unificado (CEBRASPE) • 120 itens + Discursiva',
     info:'Privativo de Bacharel em Direito • Forte ênfase em Direito Eleitoral, Constitucional e Administrativo.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia textual; Coesão e coerência; Sintaxe, pontuação, concordância, regência e crase; Reescrita e redação oficial
@@ -1669,7 +1668,7 @@ Aplicação da lei penal, teoria do crime, crimes contra a fé pública e contra
     key:'mpu-tec', nome:'MPU — Técnico do MPU (Administração)', area:'Tribunais',
     banca:'Técnico do Ministério Público da União — Administração', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 8.529,65 + benefícios',
-    ref:'Último Edital MPU 2025 (FGV) • 80 questões (30 Gerais + 50 Específicas) + Discursiva', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital MPU 2025 (FGV) • 80 questões (30 Gerais + 50 Específicas) + Discursiva',
     info:'Módulo I (Português 20, Sustentabilidade 5, Direitos Humanos/Acessibilidade 5) + Módulo II (LC 75/93 5 + Específicos 45: Constitucional, Teoria Geral do Processo, Penal, Administrativo, Adm. Pública, AFO, Materiais e Arquivologia).',
     basic: BAS_MPU,
     spec:`Direito Administrativo:
@@ -1691,7 +1690,7 @@ Conceitos fundamentais e teoria das três idades (arquivos correntes, intermedi�
     key:'mpu-pol', nome:'MPU — Técnico do MPU (Polícia Institucional)', area:'Policial',
     banca:'Técnico do Ministério Público da União — Polícia Institucional', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 8.529,65 + GAS + benefícios',
-    ref:'Último Edital MPU 2025 (FGV) • 80 questões (sem discursiva) + TAF + Curso de Formação', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital MPU 2025 (FGV) • 80 questões (sem discursiva) + TAF + Curso de Formação',
     info:'Módulo I (Português 15, Sustentabilidade 5, Direitos Humanos/Acessibilidade 5, Adm. Pública 5) + Módulo II (LC 75/93 5, Administrativo 5 + Específicos de Segurança/Inteligência/Penal 40).',
     basic: BAS_MPU + `\nNoções de Administração Pública:
 Modelos de gestão pública, governança, planejamento estratégico, gestão de processos e ética/atendimento no serviço público`,
@@ -1710,7 +1709,7 @@ Segurança orgânica (segurança de pessoas, documentação, áreas e instalaç�
     key:'mpu-enf', nome:'MPU — Técnico do MPU (Enfermagem)', area:'Saúde',
     banca:'Técnico do Ministério Público da União — Enfermagem', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 8.529,65 + benefícios',
-    ref:'Último Edital MPU 2025 (FGV) • 80 questões + Discursiva', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital MPU 2025 (FGV) • 80 questões + Discursiva',
     info:'Módulo I (Português 15, Sustentabilidade 5, Direitos Humanos/Acessibilidade 5, Adm. Pública 5) + Módulo II (LC 75/93 5, Administrativo 5 + Enfermagem 40).',
     basic: BAS_MPU + `\nNoções de Administração Pública:
 Modelos de gestão pública, governança, planejamento, gestão da qualidade e atendimento no serviço público`,
@@ -1725,7 +1724,7 @@ Assistência de enfermagem clínica e cirúrgica ao adulto e idoso; Urgência, e
     key:'mpu-aj', nome:'MPU — Analista do MPU (Direito)', area:'Jurídica',
     banca:'Analista do Ministério Público da União — Especialidade Direito', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 13.994,78 + benefícios',
-    ref:'Último Edital MPU 2025 (FGV) • 80 questões + Discursiva Prática', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital MPU 2025 (FGV) • 80 questões + Discursiva Prática',
     info:'Abrange atuação dos 4 ramos do MPU (MPF, MPT, MPM e MPDFT): Público, Cível, Penal, Trabalhista, Militar, Ambiental e LRF.',
     basic: BAS_MPU + `\nNoções de Administração Pública:
 Modelos de gestão pública e governança; Planejamento estratégico, gestão de resultados e transparência no setor público`,
@@ -1750,7 +1749,7 @@ Princípios ambientais, PNMA, SNUC, licenciamento e responsabilidade ambiental; 
     key:'rfb', nome:'Receita Federal — Auditor-Fiscal (AFRFB)', area:'Fiscal',
     banca:'Auditor-Fiscal da Receita Federal do Brasil', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 22.921,71',
-    ref:'Último Edital RFB 2022/2023 (FGV) • 140q (80 Básicas + 60 Específicas)', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital RFB 2022/2023 (FGV) • 140q (80 Básicas + 60 Específicas)',
     info:'Módulo I (80q: Português, Fluência em Dados, Inglês, RLM, Adm. Geral, Adm. Pública, Auditoria, Contabilidade Geral e Pública, Estatística, Economia) + Módulo II (60q: Tributário, Aduaneira, Administrativo, Constitucional, Previdenciário, Leg. Tributária, Comércio Internacional).',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Coesão e coerência; Semântica; Morfologia (classes de palavras, flexões, tempos e modos verbais); Sintaxe (termos da oração, concordância nominal e verbal, regência nominal e verbal e crase); Pontuação; Reescrita e equivalência de frases
@@ -1791,7 +1790,7 @@ Fundamentos econômicos do comércio internacional; Balanço de pagamentos; Acor
     key:'rfb-at', nome:'Receita Federal — Analista-Tributário (ATRFB)', area:'Fiscal',
     banca:'Analista-Tributário da Receita Federal do Brasil', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 13.009,94',
-    ref:'Último Edital RFB 2022/2023 (FGV) • 140q (70 Básicas + 70 Específicas) + Discursiva', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital RFB 2022/2023 (FGV) • 140q (70 Básicas + 70 Específicas) + Discursiva',
     info:'Módulo I (Português, Inglês, RLM/Estatística, Constitucional, Administrativo, Adm. Geral/Pública, Fluência em Dados) + Módulo II (Contabilidade Geral, Tributário/Previdenciário, Leg. Tributária e Aduaneira).',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Coesão e coerência; Semântica e morfossintaxe; Concordância nominal e verbal; Regência nominal e verbal; Crase; Pontuação; Reescrita de frases
@@ -1820,7 +1819,7 @@ Jurisdição e controle aduaneiro; Tributos incidentes sobre o comércio exterio
     key:'sefaz', nome:'SEFAZ — Auditor Fiscal da Receita Estadual', area:'Fiscal',
     banca:'Auditor Fiscal da Receita Estadual (ICMS)', bancaEx:'FCC', escolaridade:'Superior',
     remuneracao:'R$ 20.000 a R$ 30.000+',
-    ref:'Base: Editais SEFAZ Estaduais (FCC / FGV) / Estratégia', link:ESTRATEGIA_ABERTOS,
+    ref:'Base: Editais SEFAZ Estaduais (FCC / FGV)',
     info:'Ciclo completo de Fiscos Estaduais: Núcleo Duro (Tributário, ICMS/IPVA/ITCMD, Contabilidade Geral/Avançada/Custos, Auditoria e TI/Dados) + Jurídicas e Economia.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Ortografia, morfossintaxe, pontuação, concordância, regência, crase e reescrita de frases
@@ -1847,7 +1846,7 @@ Pessoas, bens, negócio jurídico, obrigações e contratos; Empresário, socied
     key:'tcu', nome:'TCU — Auditor Federal de Controle Externo', area:'Fiscal',
     banca:'Auditor Federal de Controle Externo (Área Geral)', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 24.000+',
-    ref:'Último Edital TCU (FGV) • 100 questões + Discursivas', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital TCU (FGV) • 100 questões + Discursivas',
     info:'100 questões objetivas (50 Básicas + 50 Específicas) + Provas Discursivas.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Coesão e coerência; Sintaxe da oração e do período; Pontuação; Concordância nominal e verbal; Regência e crase; Reescrita de frases
@@ -1878,7 +1877,7 @@ Noções de microeconomia e macroeconomia; Falhas de mercado e funções do Esta
     key:'inss', nome:'INSS — Técnico do Seguro Social (Nível Médio)', area:'Administrativa',
     banca:'Técnico do Seguro Social', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Médio',
     remuneracao:'R$ 5.938,52',
-    ref:'Último Edital INSS Técnico (CEBRASPE) • 120 itens', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital INSS Técnico (CEBRASPE) • 120 itens',
     info:'120 itens Certo/Errado (50 Básicos + 70 Específicos de Direito Previdenciário).',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia textual; Ortografia oficial e acentuação gráfica; Emprego das classes de palavras; Crase; Sintaxe da oração e do período; Pontuação; Concordância nominal e verbal; Regência nominal e verbal; Significação das palavras; Redação oficial (Manual da Presidência)
@@ -1899,7 +1898,7 @@ Seguridade Social (evolução histórica, organização e princípios constituci
     key:'inss-dir', nome:'INSS — Analista do Seguro Social (Formação em Direito)', area:'Administrativa',
     banca:'Analista do Seguro Social — Especialidade Direito', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Superior',
     remuneracao:'R$ 9.109,36',
-    ref:'Base: Editais INSS Analista — Direito / Estratégia', link:ESTRATEGIA_ABERTOS,
+    ref:'Base: Editais INSS Analista — Direito',
     info:'Privativo de Bacharel em Direito • Foco em Direito Previdenciário aprofundado (c/ CRPS e Crimes), Direito Administrativo (Contratos/PAD/Lei 9.784) e Constitucional.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia textual; Ortografia e acentuação; Sintaxe da oração e do período; Pontuação; Concordância e regência; Crase; Reescrita e Redação Oficial
@@ -1922,7 +1921,7 @@ Personalidade, capacidade, curatela, tutela, união estável, filiação, domic�
     key:'cnu', nome:'CNU — Bloco 7 (Gestão Governamental e Políticas Públicas)', area:'Administrativa',
     banca:'Concurso Nacional Unificado — Bloco 7', bancaEx:'CESGRANRIO', escolaridade:'Superior',
     remuneracao:'R$ 8.000 a R$ 20.000+',
-    ref:'Último Edital CNU Bloco 7 / Estratégia', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital CNU Bloco 7',
     info:'Conhecimentos Gerais (transversais) + Eixos Temáticos de Gestão Governamental, AFO e Políticas Públicas.',
     basic:`Políticas Públicas:
 Conceitos e tipologias de políticas públicas; Ciclo de políticas públicas (agenda, formulação, implementação, monitoramento e avaliação); Federalismo e descentralização no Brasil; Institucionalização de Direitos Humanos
@@ -1949,7 +1948,7 @@ Marco legal e institucional das políticas públicas setoriais; Segurança, just
     key:'caixa-tbn', nome:'Caixa Econômica Federal — Técnico Bancário Novo (Nível Médio)', area:'Bancária',
     banca:'Técnico Bancário Novo (TBN)', bancaEx:'CESGRANRIO', escolaridade:'Médio',
     remuneracao:'R$ 3.762,00 + benefícios',
-    ref:'Último Edital Caixa 2024 (CESGRANRIO) • 60 questões + Redação', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital Caixa 2024 (CESGRANRIO) • 60 questões + Redação',
     info:'25 Básicas (Português 5, Inglês 5, Mat. Financeira 5, Estatística 5, Ética/Compliance 5) + 35 Específicas (Bancários 15, Atendimento 10, TIC 5, Comportamentos Digitais 5).',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Coesão e coerência; Ortografia oficial e acentuação; Crase; Sintaxe da oração e do período; Pontuação; Concordância e regência nominal e verbal; Colocação pronominal; Redação Oficial
@@ -1974,7 +1973,7 @@ Transformação digital e cultura ágil; Segurança digital (phishing, engenhari
     key:'bb', nome:'Banco do Brasil — Escriturário (Agente Comercial)', area:'Bancária',
     banca:'Escriturário — Agente Comercial', bancaEx:'CESGRANRIO', escolaridade:'Médio',
     remuneracao:'R$ 3.622,23 + benefícios',
-    ref:'Último Edital BB (CESGRANRIO) • 70 questões + Redação', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital BB (CESGRANRIO) • 70 questões + Redação',
     info:'70 questões (25 Básicas + 45 Específicas) + Redação.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Ortografia oficial e acentuação gráfica; Classes e emprego de palavras; Crase; Sintaxe da oração e do período; Pontuação; Concordância verbal e nominal; Regência verbal e nominal; Colocação pronominal
@@ -1997,7 +1996,7 @@ Estratégia empresarial e análise de mercado; Segmentação de mercado; Marketi
     key:'bb-ti', nome:'Banco do Brasil — Escriturário (Agente de Tecnologia)', area:'TI e Dados',
     banca:'Escriturário — Agente de Tecnologia (TI)', bancaEx:'CESGRANRIO', escolaridade:'Médio',
     remuneracao:'R$ 3.622,23 + benefícios',
-    ref:'Último Edital BB TI (CESGRANRIO) • 70 questões + Redação', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital BB TI (CESGRANRIO) • 70 questões + Redação',
     info:'70 questões (25 Básicas + 45 Específicas com forte peso em TI) + Redação.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Ortografia oficial e acentuação gráfica; Classes e emprego de palavras; Crase; Sintaxe da oração e do período; Pontuação; Concordância verbal e nominal; Regência verbal e nominal; Colocação pronominal
@@ -2020,7 +2019,7 @@ Estruturas de dados e algoritmos; Programação (Java, Python, JavaScript/TypeSc
     key:'pf', nome:'Polícia Federal — Agente', area:'Policial',
     banca:'Agente de Polícia Federal', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Superior',
     remuneracao:'R$ 14.164,81',
-    ref:'Último Edital PF Agente (CEBRASPE) • 120 itens', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital PF Agente (CEBRASPE) • 120 itens',
     info:'120 itens (Certo/Errado) • Forte peso em Informática, Contabilidade Geral, Estatística e Português.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Reconhecimento de tipos e gêneros textuais; Ortografia oficial e acentuação gráfica; Emprego das classes de palavras; Sintaxe da oração e do período; Pontuação; Concordância nominal e verbal; Regência nominal e verbal; Crase; Colocação pronominal; Reescrita de frases; Redação oficial
@@ -2049,7 +2048,7 @@ Patrimônio e equação patrimonial; Contas patrimoniais e de resultado; Escritu
     key:'prf', nome:'PRF — Policial Rodoviário Federal', area:'Policial',
     banca:'Policial Rodoviário Federal', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Superior',
     remuneracao:'R$ 11.114,60',
-    ref:'Último Edital PRF (CEBRASPE) • 120 itens em 3 Blocos', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital PRF (CEBRASPE) • 120 itens em 3 Blocos',
     info:'120 itens (Certo/Errado) em 3 Blocos • Bloco II (Legislação de Trânsito) tem maior peso.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Ortografia oficial e acentuação; Pontuação; Concordância nominal e verbal; Regência nominal e verbal; Crase; Colocação pronominal; Sintaxe da oração e do período; Coesão e coerência textual
@@ -2086,7 +2085,7 @@ Teoria geral dos direitos humanos; Declaração Universal dos Direitos Humanos; 
     key:'serpro', nome:'SERPRO — Analista (Tecnologia)', area:'TI e Dados',
     banca:'Analista — Especialidade Tecnologia', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Superior',
     remuneracao:'R$ 9.025,73+',
-    ref:'Último Edital SERPRO (CEBRASPE) • 120 itens + Prova Prática', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital SERPRO (CEBRASPE) • 120 itens + Prova Prática',
     info:'120 itens (50 Básicos + 70 Específicos de TI) + Prova Prática de Conhecimentos Aplicados.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia textual; Coesão e coerência; Ortografia oficial e acentuação; Classes de palavras; Sintaxe da oração e do período; Pontuação; Concordância nominal e verbal; Regência nominal e verbal; Crase; Reescrita de fragmentos textuais
@@ -2111,7 +2110,7 @@ Computação em nuvem (IaaS, PaaS, SaaS); Virtualização e infraestrutura como 
     key:'ebserh', nome:'EBSERH — Enfermeiro (Área Assistencial)', area:'Saúde',
     banca:'Enfermeiro — Rede Hospitalar Federal', bancaEx:'FGV', escolaridade:'Superior',
     remuneracao:'R$ 8.252,10',
-    ref:'Último Edital Nacional EBSERH (FGV) • 60q', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital Nacional EBSERH (FGV) • 60q',
     info:'60 questões (FGV): Português (10), Legislação EBSERH (5), Políticas de Saúde/SUS (15) e Enfermagem (30).',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia e gêneros textuais; Ortografia oficial e acentuação gráfica; Emprego das classes de palavras; Sintaxe da oração e do período; Concordância nominal e verbal; Regência nominal e verbal; Crase; Pontuação; Semântica
@@ -2132,7 +2131,7 @@ Lei do Exercício Profissional (Lei 5.905/1973 e resoluções COFEN/COREN); Cód
     key:'ibama', nome:'IBAMA — Analista Ambiental (Tema 1)', area:'Reguladoras',
     banca:'Analista Ambiental — Proteção, Licenciamento e Qualidade', bancaEx:'CEBRASPE (CESPE)', escolaridade:'Superior',
     remuneracao:'R$ 9.994,60',
-    ref:'Último Edital IBAMA (CEBRASPE) • Certo/Errado + Discursiva', link:ESTRATEGIA_ABERTOS,
+    ref:'Último Edital IBAMA (CEBRASPE) • Certo/Errado + Discursiva',
     info:'Conhecimentos Básicos (Português, TI, Constitucional, Administrativo, Direito Ambiental, Regulação/Gestão Pública, Ética, Inglês) + Específicos Tema 1.',
     basic:`Língua Portuguesa:
 Compreensão e interpretação de textos; Tipologia textual; Ortografia oficial e acentuação gráfica; Emprego das classes de palavras; Sintaxe da oração e do período; Pontuação; Concordância nominal e verbal; Regência nominal e verbal; Crase; Reescrita de frases
@@ -3018,7 +3017,6 @@ const V = {
         <div style="font-size:12.5px">
           <b>Organização:</b> <span class="badge amber">Edital aberto</span> para concursos com edital vigente (ex.: <b>BACEN</b> e <b>TRT-23</b>) e <span class="badge blue">Pré-edital</span> para preparação antecipada com base no último edital oficial.
         </div>
-        <a class="btn sm p" style="padding:7px 12px;border-radius:9px;color:#fff;text-decoration:none" href="${ESTRATEGIA_ABERTOS}" target="_blank" rel="noopener noreferrer">${ICONS.link} Concursos Abertos ↗</a>
       </div>
       <div class="flex mb">
         <button class="chip ${!filters.tplArea?'on':''}" data-a="tplArea" data-id="">Todos (${CATALOGO.length})</button>
@@ -4046,7 +4044,7 @@ function openConcursoModal(existing=null){
       <div class="mut" style="font-size:12px;margin-bottom:6px">Dias de estudo</div>
       <div class="flex">${DS.map((d,i)=>`<label class="chip" style="padding:5px 10px"><input type="checkbox" class="mdw" value="${i}" ${(c.dias||[1,2,3,4,5,6]).includes(i)?'checked':''}> ${d.slice(0,3)}</label>`).join('')}</div>
     </div>
-    <label class="field mt">Observações / Estratégia<textarea id="mInfo" style="min-height:74px" placeholder="Notas sobre pesos, discursiva, vagas, TAF...">${esc(c.info||'')}</textarea></label>`,
+    <label class="field mt">Observações<textarea id="mInfo" style="min-height:74px" placeholder="Notas sobre pesos, discursiva, vagas, TAF...">${esc(c.info||'')}</textarea></label>`,
     foot: `<button data-a="closeModal">Cancelar</button>
            <button class="p" data-a="saveConcurso" data-id="${existing?esc(existing.id):''}">${ICONS.check} ${existing?'Salvar alterações':'Criar concurso'}</button>`
   };

@@ -454,6 +454,32 @@ summary .ico{width:16px;height:16px;color:var(--cy)}
 .pl-anotar.mid{background:rgba(251,191,36,.15);color:var(--amber);text-decoration:none;font-weight:700}
 .pl-anotar.low{background:rgba(251,113,133,.16);color:var(--red);text-decoration:none;font-weight:700}
 .pl-total td{background:var(--surface);font-size:12px;font-weight:700;color:var(--mut)}
+.pl-meta-grp{display:inline-flex;flex-wrap:wrap;gap:3px;flex-shrink:0;align-items:center}
+.pl-meta.m-done{background:rgba(52,211,153,.16);color:var(--green)!important;border-color:var(--green)!important}
+.pl-meta.m-multi{border-style:dashed}
+.pl-multi-warn{
+  display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 7px;
+  border-radius:999px;font-size:10.5px;font-weight:600;
+  background:rgba(251,191,36,.15);color:var(--amber);border:1px solid rgba(251,191,36,.35)
+}
+.pl-multi-warn.ok{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.35)}
+.pl-shared{
+  display:inline-flex;align-items:center;gap:3px;margin-top:4px;margin-left:4px;padding:2px 7px;
+  border-radius:999px;font-size:10.5px;font-weight:600;
+  background:rgba(161,116,255,.14);color:var(--pur);border:1px solid rgba(161,116,255,.32)
+}
+.metas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;margin-top:10px}
+.meta-card{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);transition:.15s
+}
+.meta-card.done{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.07)}
+.meta-card-body{flex:1;min-width:0}
+.meta-card-body b{display:block;font-size:12.5px;line-height:1.3}
+.meta-card-body small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.meta-pick-list{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface)}
+.meta-pick-item{display:flex;align-items:flex-start;gap:8px;padding:6px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.meta-pick-item:hover{background:var(--card-hover)}
 
 /* Ciclo de Estudos */
 .cyc-hero{
@@ -709,7 +735,40 @@ function migrate(x){
       c.status = 'Edital aberto';
     }
     c.w ??= {};
+    c.metas = Array.isArray(c.metas) ? c.metas : [];
   });
+}
+function getTopicMetas(c, topicId){
+  if(!c || !Array.isArray(c.metas)) return [];
+  return c.metas.filter(m => Array.isArray(m.topics) && m.topics.includes(topicId));
+}
+function metaTag(m){
+  return 'M' + (m.num ?? '?');
+}
+function syncTopicsFromMetas(c, topicIds){
+  const waiting = [];
+  let concluded = 0;
+  [...new Set(topicIds || [])].forEach(id => {
+    const t = S.ts[id]; if(!t) return;
+    const ms = getTopicMetas(c, id);
+    if(!ms.length) return;
+    const allDone = ms.every(m => !!m.done);
+    if(allDone){
+      const was = !!(t.pTeo && done(t));
+      t.pTeo = true;
+      t.m = Math.max(S.masteryMin || 70, t.m || 0);
+      reviewTopic(t, day());
+      if(!was) concluded++;
+    } else {
+      t.pTeo = false;
+      if(t.m >= (S.masteryMin || 70)) t.m = 0;
+      if(ms.length > 1 && ms.some(m => m.done)){
+        const pendTags = ms.filter(m => !m.done).map(metaTag).join(', ');
+        waiting.push(`${t.n} (falta ${pendTags})`);
+      }
+    }
+  });
+  return {concluded, waiting};
 }
 try {
   const raw = JSON.parse(localStorage.getItem(KEY));
@@ -2999,8 +3058,41 @@ const V = {
   });
   const dColors = ['#2f9e44','#d6336c','#f76707','#4d6bff','#9c36b5','#0ca678','#e8590c','#1c7ed6'];
 
+  const metas = Array.isArray(c.metas) ? c.metas : [];
+  const multiCount = c.t.filter(id => getTopicMetas(c, id).length > 1).length;
   const plQ = norm(filters.plSearch || '');
   const plMode = filters.plMode || 'all';
+  const metasCard = `<div class="card mb">
+    <div class="between" style="flex-wrap:wrap;gap:10px">
+      <div class="flex" style="gap:8px;flex-wrap:wrap;align-items:center">
+        <h2 style="margin:0;font-size:15.5px">${ICONS.target} Metas de ${esc(c.nome)}</h2>
+        <span class="badge ${metas.length && metas.every(m=>m.done)?'green':'blue'}">${metas.filter(m=>m.done).length}/${metas.length} concluídas</span>
+        ${multiCount ? `<span class="badge amber" title="Assuntos vinculados a mais de uma meta só são concluídos quando todas elas forem terminadas">⚠ ${multiCount} em múltiplas metas</span>` : ''}
+      </div>
+      <div class="flex" style="gap:6px;flex-wrap:wrap">
+        <button class="sm" data-a="plAutoMetas" data-id="${esc(c.id)}" title="Agrupar assuntos ainda sem meta em blocos de 3">${ICONS.layers} Gerar Metas Auto</button>
+        <button class="sm p" data-a="plOpenMetaModal" data-id="${esc(c.id)}|">${ICONS.plus} Nova Meta</button>
+      </div>
+    </div>
+    ${metas.length ? `<div class="metas-grid">
+      ${metas.slice().sort((a,b)=>(Number(a.num)||0)-(Number(b.num)||0)).map(m => {
+        const mTopics = (m.topics || []).filter(id => S.ts[id]);
+        const mDone = mTopics.filter(id => S.ts[id].pTeo || done(S.ts[id])).length;
+        return `<div class="meta-card ${m.done?'done':''}">
+          <button type="button" class="pl-chk ${m.done?'on':''}" data-a="plToggleMeta" data-id="${esc(c.id+'|'+m.id)}" title="${m.done?'Reabrir meta':'Concluir meta e seus assuntos'}">${m.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</button>
+          <div class="meta-card-body">
+            <b>${esc(metaTag(m))}${m.nome ? ' — ' + esc(m.nome) : ''}</b>
+            <small>${mTopics.length} assunto(s) • ${mDone}/${mTopics.length} concluídos</small>
+            <div class="flex" style="gap:4px;margin-top:6px">
+              <button class="sm g" style="padding:2px 7px;font-size:11px" data-a="plOpenMetaModal" data-id="${esc(c.id+'|'+m.id)}">Editar</button>
+              <button class="sm g" style="padding:2px 7px;font-size:11px;color:var(--red)" data-a="plDelMeta" data-id="${esc(c.id+'|'+m.id)}">Excluir</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : `<p class="mut" style="margin:10px 0 0;font-size:12.5px">Crie metas agrupando assuntos (você pode colocar o mesmo assunto em mais de uma meta — o painel avisa e só conclui quando todas forem finalizadas). Clique em <b>+ Nova Meta</b> ou em <b>Gerar Metas Auto</b>.</p>`}
+  </div>`;
+
   const head = `<div class="card mb">
     <div class="between" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
       <div class="flex" style="gap:10px;flex-wrap:wrap">
@@ -3021,8 +3113,9 @@ const V = {
       <button class="chip ${plMode==='pend'?'on':''}" data-a="plSetMode" data-id="pend">Pendentes</button>
       <button class="chip ${plMode==='prio'?'on':''}" data-a="plSetMode" data-id="prio">★ Prioritários</button>
       <button class="chip ${plMode==='err'?'on':''}" data-a="plSetMode" data-id="err">Caderno de erros</button>
+      <button class="chip ${plMode==='multi'?'on':''}" data-a="plSetMode" data-id="multi">⚠ Multi-meta${multiCount?` (${multiCount})`:''}</button>
     </div>
-  </div>`;
+  </div>` + metasCard;
 
   const chkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   const starSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3-4.57-4.46 6.32-.92z"/></svg>';
@@ -3031,10 +3124,11 @@ const V = {
   const tables = disNames.map((dis, dIdx) => {
     const col = dColors[dIdx % dColors.length];
     const rawItems = byDis[dis];
-    const items = rawItems.filter(({t}) => {
+    const items = rawItems.filter(({id, t}) => {
       if(plMode === 'pend' && (t.pTeo || done(t))) return false;
       if(plMode === 'prio' && !t.prio) return false;
       if(plMode === 'err' && !t.pErr) return false;
+      if(plMode === 'multi' && getTopicMetas(c, id).length < 2) return false;
       if(plQ && !norm(dis + ' ' + t.n).includes(plQ)) return false;
       return true;
     });
@@ -3070,12 +3164,29 @@ const V = {
       const qd = qMap[id];
       const qAcc = qd?.q ? Math.round(qd.a / qd.q * 100) : null;
       const qCls = qAcc === null ? '' : qAcc >= 75 ? 'ok' : qAcc >= 55 ? 'mid' : 'low';
+      const tMetas = getTopicMetas(c, id);
+      const tAllDone = tMetas.length > 0 && tMetas.every(m => !!m.done);
+      const tDoneCnt = tMetas.filter(m => !!m.done).length;
+      const sharedCs = who(id);
+      const otherCs = sharedCs.filter(x => x.id !== c.id);
+      const metaBadges = tMetas.length
+        ? `<span class="pl-meta-grp">${tMetas.map(m => `<span class="pl-meta ${m.done?'m-done':''} ${tMetas.length>1?'m-multi':''}" style="color:${col}" title="${esc(metaTag(m)+(m.nome?' — '+m.nome:''))}${m.done?' (concluída)':' (pendente)'}">${esc(metaTag(m))}</span>`).join('')}</span>`
+        : `<span class="pl-meta" style="color:${col};opacity:.55" title="Sem meta vinculada">${idx+1}</span>`;
+      const multiWarn = tMetas.length > 1
+        ? `<span class="pl-multi-warn ${tAllDone?'ok':''}">${tAllDone ? `✓ ${tMetas.length}/${tMetas.length} metas concluídas` : `⚠ Em ${tMetas.length} metas (${tDoneCnt}/${tMetas.length}) — só conclui ao terminar todas`}</span>`
+        : '';
+      const sharedPill = otherCs.length
+        ? `<span class="pl-shared" title="Compartilhado com: ${esc(otherCs.map(x=>x.nome).join(' • '))}">⇄ +${otherCs.length} concurso${otherCs.length>1?'s':''}</span>`
+        : '';
       return `<tr>
         <td>
           <div style="display:flex;align-items:flex-start;gap:8px">
-            <span class="pl-meta" style="color:${col}">${idx+1}</span>
+            ${metaBadges}
             <button type="button" class="pl-star ${t.prio?'on':''}" data-a="plStar" data-id="${esc(id)}" title="Marcar prioridade">${starSvg}</button>
-            <span style="${t.prio?'font-weight:600':''}">${esc(t.n)}</span>
+            <div>
+              <span style="${t.prio?'font-weight:600':''}">${esc(t.n)}</span>
+              ${(multiWarn || sharedPill) ? `<div>${multiWarn}${sharedPill}</div>` : ''}
+            </div>
           </div>
         </td>
         <td>
@@ -4611,11 +4722,122 @@ const A = {
   plStar(id){ const t = S.ts[id]; if(!t) return; t.prio = !t.prio; save(); render(); },
   plTogTeo(id){
     const t = S.ts[id]; if(!t) return;
+    const c = S.cs.find(x => x.id === filters.plConcurso) || foco() || S.cs[0];
+    const tMetas = getTopicMetas(c, id);
     const nxt = !(t.pTeo || done(t));
+    if(nxt && tMetas.length > 1 && tMetas.some(m => !m.done)){
+      const pendTags = tMetas.filter(m => !m.done).map(metaTag).join(', ');
+      toast(`Aviso: este assunto está em ${tMetas.length} metas (falta concluir ${pendTags}). O ideal é concluir todas as metas correspondentes.`, 'info');
+    }
     t.pTeo = nxt;
     if(nxt){ t.m = Math.max(S.masteryMin || 70, t.m || 0); reviewTopic(t, day()); }
     else if(t.m >= (S.masteryMin || 70)){ t.m = 0; }
     save(); render();
+    if(nxt && who(id).length > 1){
+      toast(`Progresso sincronizado em ${who(id).length} concursos que compartilham este assunto!`, 'ok');
+    }
+  },
+  plToggleMeta(payload){
+    const [cid, mid] = String(payload||'').split('|');
+    const c = S.cs.find(x => x.id === cid); if(!c) return;
+    c.metas = Array.isArray(c.metas) ? c.metas : [];
+    const m = c.metas.find(x => x.id === mid); if(!m) return;
+    m.done = !m.done;
+    m.doneAt = m.done ? day() : '';
+    const res = syncTopicsFromMetas(c, m.topics);
+    save(); render();
+    if(m.done){
+      let msg = `${metaTag(m)} concluída!`;
+      if(res.concluded) msg += ` ${res.concluded} assunto(s) finalizado(s) e sincronizado(s) com outros concursos.`;
+      if(res.waiting.length) msg += ` ⚠ Pendente de outra meta: ${res.waiting.slice(0,2).join('; ')}${res.waiting.length>2?'…':''}.`;
+      toast(msg, res.waiting.length ? 'info' : 'ok');
+    } else {
+      toast(`${metaTag(m)} reaberta.`, 'info');
+    }
+  },
+  plOpenMetaModal(payload){
+    const [cid, mid] = String(payload||'').split('|');
+    const c = S.cs.find(x => x.id === cid); if(!c) return;
+    c.metas = Array.isArray(c.metas) ? c.metas : [];
+    const isEdit = !!mid && c.metas.some(x => x.id === mid);
+    const m = isEdit ? c.metas.find(x => x.id === mid) : {
+      id:'', num:(Math.max(0, ...c.metas.map(x => Number(x.num)||0)) + 1), nome:'', topics:[]
+    };
+    const selSet = new Set(m.topics || []);
+    const byDis = {};
+    c.t.forEach(tid => {
+      const t = S.ts[tid]; if(!t) return;
+      (byDis[t.dis || 'Geral'] = byDis[t.dis || 'Geral'] || []).push({id:tid, t});
+    });
+    modal = {
+      title: isEdit ? `Editar ${metaTag(m)}` : 'Nova Meta da Planilha',
+      body:`<div class="grid g-2 mb">
+        <label class="field">Número da Meta<input id="pmNum" type="number" min="1" value="${m.num||1}"></label>
+        <label class="field">Título (opcional)<input id="pmNome" value="${esc(m.nome||'')}" placeholder="Ex.: Art. 5º e Nacionalidade"></label>
+      </div>
+      <div class="mut" style="font-size:12px;margin-bottom:6px">Marque os assuntos desta meta (um assunto pode pertencer a mais de uma meta):</div>
+      <div class="meta-pick-list">
+        ${Object.entries(byDis).map(([dis, items]) => `
+          <div style="font-size:11px;font-weight:700;color:var(--cy);margin:6px 4px 2px">${esc(dis)}</div>
+          ${items.map(({id, t}) => {
+            const otherMs = getTopicMetas(c, id).filter(x => x.id !== m.id);
+            return `<label class="meta-pick-item">
+              <input type="checkbox" class="pm-chk" value="${esc(id)}" ${selSet.has(id)?'checked':''}>
+              <span>${esc(t.n)}${otherMs.length ? ` <span class="badge amber" style="font-size:10px;padding:0 5px">já em ${otherMs.map(metaTag).join(', ')}</span>` : ''}</span>
+            </label>`;
+          }).join('')}
+        `).join('')}
+      </div>`,
+      foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="plSaveMeta" data-id="${esc(cid+'|'+(mid||''))}">${ICONS.check} Salvar Meta</button>`
+    };
+    renderModal();
+  },
+  plSaveMeta(payload){
+    const [cid, mid] = String(payload||'').split('|');
+    const c = S.cs.find(x => x.id === cid); if(!c) return;
+    c.metas = Array.isArray(c.metas) ? c.metas : [];
+    const num = Math.max(1, +val('pmNum') || 1);
+    const nome = val('pmNome');
+    const topics = $$('.pm-chk:checked').map(el => el.value);
+    if(!topics.length){ toast('Selecione pelo menos 1 assunto para a meta.', 'err'); return; }
+    let affected = [...topics];
+    if(mid){
+      const m = c.metas.find(x => x.id === mid);
+      if(m){ affected = [...new Set([...(m.topics||[]), ...topics])]; m.num = num; m.nome = nome; m.topics = topics; }
+    } else {
+      c.metas.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,6), num, nome, topics, done:false, doneAt:''});
+    }
+    syncTopicsFromMetas(c, affected);
+    modal = null; save(); render();
+    toast(`Meta ${num} salva com ${topics.length} assunto(s)!`, 'ok');
+  },
+  plDelMeta(payload){
+    const [cid, mid] = String(payload||'').split('|');
+    const c = S.cs.find(x => x.id === cid); if(!c) return;
+    c.metas = (c.metas || []).filter(x => x.id !== mid);
+    save(); render(); toast('Meta removida.', 'info');
+  },
+  plAutoMetas(cid){
+    const c = S.cs.find(x => x.id === cid); if(!c) return;
+    c.metas = Array.isArray(c.metas) ? c.metas : [];
+    const unassigned = c.t.filter(id => S.ts[id] && !getTopicMetas(c, id).length);
+    if(!unassigned.length){ toast('Todos os assuntos deste concurso já estão em metas!', 'info'); return; }
+    const byDis = {};
+    unassigned.forEach(id => {
+      const d = S.ts[id].dis || 'Geral';
+      (byDis[d] = byDis[d] || []).push(id);
+    });
+    let nextNum = Math.max(0, ...c.metas.map(x => Number(x.num)||0)) + 1;
+    let created = 0;
+    Object.entries(byDis).forEach(([dis, ids]) => {
+      for(let i = 0; i < ids.length; i += 3){
+        const chunk = ids.slice(i, i + 3);
+        c.metas.push({id:'m'+Date.now()+'_'+nextNum, num:nextNum, nome:dis, topics:chunk, done:false, doneAt:''});
+        nextNum++; created++;
+      }
+    });
+    save(); render();
+    toast(`${created} meta(s) criada(s) automaticamente!`, 'ok');
   },
   plTogErr(id){ const t = S.ts[id]; if(!t) return; t.pErr = !t.pErr; save(); render(); },
   plTogRev(payload){

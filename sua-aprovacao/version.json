@@ -1,14 +1,12 @@
 {
-  "version": "3.1.1",
+  "version": "3.1.2",
   "date": "31/12/2026",
-  "title": "Novidades da versão 3.1.1",
-  "apkUrl": "https://github.com/daniellucas2025/sua-aprovacao-releases/releases/download/v3.1.1/SUA-APROVACAO.apk",
+  "title": "Novidades da versão 3.1.2",
+  "apkUrl": "https://github.com/daniellucas2025/sua-aprovacao-releases/releases/download/v3.1.2/SUA-APROVACAO.apk",
   "notes": [
-    "Novo APK Android nativo offline-ready (~321 KB) com sincronização automática quando a internet voltar.",
-    "Teste grátis automático de 7 dias ao criar conta, com aviso de validade e tela de planos ao expirar.",
-    "Tutorial interativo de 7 passos com destaque visual no primeiro acesso (reveja em Dados).",
-    "Mapa de calor de constância (42 dias) contabilizando apenas dias com 10 ou mais questões.",
-    "Cronômetro flutuante (mini-timer) que continua visível ao navegar entre as abas.",
-    "Card Próximas Provas, comparador de aproveitamento entre concursos e 38 editais no catálogo."
+    "Novo menu inferior fixo no celular (Painel, Planilha, Registrar, Revisões e Mais) — sem scroll horizontal!",
+    "Responsividade aprimorada para celulares e tablets: nomes de cargos, concursos, badges e filtros sem cortes.",
+    "Novo botão 'Forçar atualização do app' na aba Dados (salva seus estudos na nuvem antes de atualizar).",
+    "APK Android v3.1.2 atualizado com as últimas correções embutidas para uso offline."
   ]
 }

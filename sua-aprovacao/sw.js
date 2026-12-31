@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sua-aprovacao-v8';
+const CACHE_NAME = 'sua-aprovacao-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',

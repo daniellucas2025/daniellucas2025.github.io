@@ -608,8 +608,10 @@ if(window.pdfjsLib){
 const KEY = 'nexus1';
 const SANDBOX_KEY = 'nexus1_sandbox';
 let adminViewMode = (() => {
-  try { return localStorage.getItem('sua_view_mode') === 'student' ? 'student' : 'admin'; }
-  catch(e){ return 'admin'; }
+  try {
+    const v = localStorage.getItem('sua_view_mode');
+    return (v === 'student' || v === 'test') ? v : 'admin';
+  } catch(e){ return 'admin'; }
 })();
 const SUPA_URL = 'https://fldddxssjeltmotrbiyw.supabase.co';
 const SUPA_KEY = 'sb_publishable_DKdjT0NQ6qXl3Ec9HIxjyA_DG9IZ8F0';
@@ -789,9 +791,10 @@ const LOGO_SRC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADD
 const LOGO_IMG = `<img class="brand-logo" src="${LOGO_SRC}" alt="SUA APROVAÇÃO">`;
 const isExpired = p => !!(p && p.role !== 'admin' && p.expires_at && new Date(p.expires_at) <= new Date());
 const isRealAdmin = () => cloud.profile?.role === 'admin' && cloud.profile?.status === 'approved';
-const isStudentPreview = () => isRealAdmin() && adminViewMode === 'student';
+const isTestMode = () => isRealAdmin() && adminViewMode === 'test';
+const isStudentMode = () => isRealAdmin() && adminViewMode === 'student';
 const isAdmin = () => isRealAdmin() && adminViewMode === 'admin';
-const activeKey = () => isStudentPreview() ? SANDBOX_KEY : KEY;
+const activeKey = () => isTestMode() ? SANDBOX_KEY : KEY;
 function loadStateForActiveMode(){
   const blank = {cs:[], ts:{}, log:[], goal:3, qGoalDay:30, masteryMin:70, theme:S.theme||'dark', foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18, usageDays:[]};
   try {
@@ -872,7 +875,7 @@ async function loadAdminUsers(rerender=true){
   }
 }
 async function pushToCloud(silent=true){
-  if(!cloud.user || !isApproved() || isStudentPreview()) return false;
+  if(!cloud.user || !isApproved() || isTestMode()) return false;
   const sb = getSupa();
   if(!sb) return false;
   cloud.status = 'syncing'; cloud.err = ''; updateCloudWidgets();
@@ -897,13 +900,13 @@ async function pushToCloud(silent=true){
   }
 }
 function scheduleCloudPush(){
-  if(!cloud.user || !isApproved() || isStudentPreview()) return;
+  if(!cloud.user || !isApproved() || isTestMode()) return;
   cloud.status = 'syncing'; updateCloudWidgets();
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => pushToCloud(true), 1200);
 }
 async function pullFromCloud(askOnConflict=false){
-  if(!cloud.user || !isApproved() || isStudentPreview()) return;
+  if(!cloud.user || !isApproved() || isTestMode()) return;
   const sb = getSupa();
   if(!sb) return;
   cloud.status = 'syncing'; cloud.err = ''; updateCloudWidgets();
@@ -4256,17 +4259,22 @@ function render(){
     <div class="topbar-right">
       ${dLeft!==null && dLeft>=0 ? `<span class="badge ${dLeft<=30?'red':dLeft<=90?'amber':'blue'}">${ICONS.calendar} ${dLeft}d para ${esc(f.nome.slice(0,18))}</span>` : ''}
       <button class="p sm" data-v="Registrar">${ICONS.plus} Registrar</button>
-      ${isRealAdmin() ? `<button class="sm ${isStudentPreview()?'amber':''}" data-a="toggleAdminMode" title="${isStudentPreview()?'Voltar ao painel de Administrador':'Testar como Aluno sem alterar seus estudos reais'}">${isStudentPreview()?'Voltar p/ Admin':'Ver como Aluno'}</button>` : ''}
+      ${isRealAdmin() ? `<select id="adminModeSel" data-a="changeAdminMode" title="Alternar modo de visualização" style="height:32px;padding:0 8px;border-radius:9px;font-size:12px;font-weight:600;border-color:${isTestMode()?'var(--amber)':isStudentMode()?'var(--cy)':'var(--pur)'}">
+        <option value="admin" ${adminViewMode==='admin'?'selected':''}>🛡 Admin</option>
+        <option value="student" ${adminViewMode==='student'?'selected':''}>🎓 Aluno</option>
+        <option value="test" ${adminViewMode==='test'?'selected':''}>🧪 Teste</option>
+      </select>` : ''}
       ${isAdmin() && cloud.pendingCnt ? `<button class="sm amber mob-only" data-a="goAdminPanel" title="Usuários pendentes">${ICONS.user} ${cloud.pendingCnt}</button>` : ''}
       <button class="sm g mob-only" data-a="authSignOut" title="Sair da conta">Sair</button>
       <button class="icon-btn" data-a="toggleTheme" title="Alternar tema">${S.theme==='dark'?ICONS.sun:ICONS.moon}</button>
     </div>`;
 
-  const modeBanner = isStudentPreview() ? `<div class="card mb no-print" style="border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.10);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-    <span style="font-size:12.5px"><b>Modo Aluno (teste isolado)</b> — Alterações feitas aqui não afetam seus estudos reais nem a nuvem.</span>
+  const modeBanner = isTestMode() ? `<div class="card mb no-print" style="border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.10);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <span style="font-size:12.5px"><b>Modo Teste (isolado)</b> — Alterações aqui <b>não</b> afetam seus estudos reais (Modo Aluno) nem a nuvem.</span>
     <div class="flex" style="gap:6px">
       <button class="sm dng" data-a="resetSandbox">Limpar testes</button>
-      <button class="sm p" data-a="toggleAdminMode">Voltar p/ Admin</button>
+      <button class="sm" data-a="setAdminMode" data-id="student">Ir p/ Aluno</button>
+      <button class="sm p" data-a="setAdminMode" data-id="admin">Voltar p/ Admin</button>
     </div>
   </div>` : '';
   const printHd = `<div class="print-head"><strong>SUA APROVAÇÃO — Relatório de Desempenho</strong><br><span style="font-size:11px">Gerado em ${br(day())} • ${esc(curNav.label)}</span></div>`;
@@ -4398,27 +4406,36 @@ const A = {
     await loadAdminUsers(true);
     window.scrollTo({top:0, behavior:'smooth'});
   },
-  toggleAdminMode(){
+  setAdminMode(nextMode){
     if(!isRealAdmin()) return;
+    if(nextMode !== 'admin' && nextMode !== 'student' && nextMode !== 'test') return;
+    const prevMode = adminViewMode;
+    if(prevMode === nextMode) return;
     clearTimeout(syncTimer);
-    adminViewMode = adminViewMode === 'admin' ? 'student' : 'admin';
-    try { localStorage.setItem('sua_view_mode', adminViewMode); } catch(e){}
-    if(adminViewMode === 'student' && view === 'Importar') view = 'Visão geral';
-    loadStateForActiveMode();
+    adminViewMode = nextMode;
+    try { localStorage.setItem('sua_view_mode', nextMode); } catch(e){}
+    if(nextMode !== 'admin' && view === 'Importar') view = 'Visão geral';
+    // Só troca o armazenamento quando entra ou sai do Modo Teste (sandbox isolado)
+    if(prevMode === 'test' || nextMode === 'test'){
+      loadStateForActiveMode();
+    }
     modal = null; render();
-    if(adminViewMode === 'student'){
-      toast('Modo Aluno ativado! Seus dados reais e a nuvem estão protegidos.', 'info');
+    if(nextMode === 'test'){
+      toast('Modo Teste ativado (isolado): seus estudos reais e a nuvem estão protegidos.', 'info');
+    } else if(nextMode === 'student'){
+      toast('Modo Aluno ativado: interface limpa usando seus estudos reais na nuvem.', 'ok');
     } else {
       loadAdminUsers(false);
-      toast('Voltou para o Modo Administrador com seus dados reais.', 'ok');
+      toast('Modo Administrador ativado: acesso completo de criador.', 'ok');
     }
   },
+  changeAdminMode(){},
   resetSandbox(){
-    if(!isStudentPreview()) return;
+    if(!isTestMode()) return;
     try { localStorage.removeItem(SANDBOX_KEY); } catch(e){}
     loadStateForActiveMode();
     render();
-    toast('Ambiente de testes do Modo Aluno limpo! Seus dados reais não foram afetados.', 'ok');
+    toast('Ambiente de testes limpo! Seus estudos reais não foram afetados.', 'ok');
   },
   async refreshUsers(){ await loadAdminUsers(true); toast('Lista de usuários atualizada.', 'info'); },
   async adminSetStatus(payload){
@@ -5225,6 +5242,10 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('change', async e => {
+  if(e.target.id === 'adminModeSel'){
+    A.setAdminMode(e.target.value);
+    return;
+  }
   if(e.target.id === 'mArea' || e.target.id === 'ga'){
     const isModal = e.target.id === 'mArea';
     const wrap = $('#' + (isModal ? 'mAreaCustomWrap' : 'gaCustomWrap'));

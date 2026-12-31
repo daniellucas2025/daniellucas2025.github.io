@@ -796,9 +796,42 @@ html,body{overflow-x:hidden;width:100%}
   .chip{font-size:12px;padding:6px 10px}
 }
 
+/* Bottom Sheet "Mais" no Mobile (zero scroll horizontal!) */
+.mob-more-bg{
+  position:fixed;inset:0;z-index:95;background:rgba(4,7,20,.62);backdrop-filter:blur(2px);
+  display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .16s ease
+}
+.mob-more-sheet{
+  width:100%;max-width:520px;background:var(--bg-2);border-top:1px solid var(--line);
+  border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -16px 40px rgba(0,0,0,.45);animation:slideUp .18s ease
+}
+.mob-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mob-more-item{
+  display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--tx);
+  font:600 13px inherit;cursor:pointer;text-align:left;justify-content:flex-start
+}
+.mob-more-item.on{border-color:var(--cy);background:rgba(53,214,238,.12);color:var(--cy)}
+.mob-more-item svg{width:18px;height:18px;flex-shrink:0}
+.mob-nav{display:none}
+@media(max-width:860px){
+  .side .nav-list{display:none!important}
+  .side{
+    inset:auto 0 0 0;width:100%;height:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+    border-right:0;border-top:1px solid var(--line);background:var(--bg-2);overflow:visible
+  }
+  .mob-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%}
+  .mob-nav .nav-btn{
+    flex-direction:column;gap:3px;padding:6px 2px;font-size:10px;min-width:0;width:100%;
+    text-align:center;justify-content:center;border-radius:10px
+  }
+  .mob-nav .nav-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .mob-nav .nav-btn svg{width:19px;height:19px}
+  .mob-nav .nav-badge{position:absolute;top:1px;right:10px;margin:0;padding:0 5px;font-size:9.5px}
+}
 @media(max-width:380px){
   .g-kpi{grid-template-columns:1fr}
-  .nav-btn{min-width:56px;font-size:9.5px;padding:6px 5px}
   .topbar-right .p.sm{padding:6px 10px}
 }
 </style>
@@ -4698,6 +4731,24 @@ function render(){
         ${n.id==='Dados' && isAdmin() && cloud.pendingCnt ? `<span class="nav-badge">${cloud.pendingCnt}</span>` : ''}
       </button>`).join('')}
     </nav>
+    ${(() => {
+      const mobPrimary = ['Visão geral','Planilha','Registrar','Revisões'];
+      const inMore = !mobPrimary.includes(view);
+      const moreCnt = isAdmin() && cloud.pendingCnt ? cloud.pendingCnt : 0;
+      return `<nav class="mob-nav" aria-label="Navegação principal">
+        ${mobPrimary.map(id => {
+          const n = NAV.find(x => x.id === id); if(!n) return '';
+          return `<button class="nav-btn ${view===n.id?'on':''}" data-v="${n.id}">
+            ${n.icon}<span>${n.label}</span>
+            ${n.id==='Revisões' && revCount ? `<span class="nav-badge">${revCount}</span>` : ''}
+          </button>`;
+        }).join('')}
+        <button type="button" class="nav-btn ${inMore||mobMoreOpen?'on':''}" data-a="toggleMobMore">
+          ${ICONS.grid}<span>Mais</span>
+          ${moreCnt ? `<span class="nav-badge">${moreCnt}</span>` : ''}
+        </button>
+      </nav>`;
+    })()}
     <div class="side-foot">
       ${f ? `<div class="side-focus" data-v="Concursos">
         <small>Em foco</small>
@@ -4747,6 +4798,7 @@ function render(){
   $('#app').innerHTML = printHd + modeBanner + trialBanner + V[view]();
   renderUpdBanner();
   renderModal();
+  renderMobMore();
   renderTour();
   tick();
 }
@@ -5662,6 +5714,9 @@ const A = {
   askReset(){ openConfirmModal('Zerar todos os dados', 'Isso apagará permanentemente todos os concursos, assuntos e histórico de estudos deste navegador. Recomendamos baixar um backup antes.', 'resetAll'); },
   resetAll(){ S = {cs:[], ts:{}, log:[], goal:3, masteryMin:70, theme:S.theme, foco:null, customAreas:[], customBancas:[], planRevs:1, simulados:[], redacoes:[], cicloIdx:0, cicloHoras:18}; modal = null; save(); render(); toast('Dados zerados.', 'info'); },
   startTour(){ tourIdx = 0; renderTour(); },
+  toggleMobMore(){ mobMoreOpen = !mobMoreOpen; renderMobMore(); },
+  closeMobMoreBg(id, ev){ if(ev.target.classList.contains('mob-more-bg')){ mobMoreOpen = false; renderMobMore(); } },
+  mobPickNav(v){ mobMoreOpen = false; view = v; prev = null; ed = null; sim = null; render(); window.scrollTo({top:0, behavior:'smooth'}); },
   tourNext(){ if(tourIdx < TOUR_STEPS.length - 1){ tourIdx++; renderTour(); } else A.tourEnd(); },
   tourPrev(){ if(tourIdx > 0){ tourIdx--; renderTour(); } },
   tourEnd(){
@@ -5860,6 +5915,37 @@ document.addEventListener('keydown', e => {
 /* ==================== TOUR INTERATIVO DE PRIMEIRO ACESSO ==================== */
 const TOUR_KEY = 'sua_tour_done_v1';
 let tourIdx = -1;
+let mobMoreOpen = false;
+function renderMobMore(){
+  let root = document.getElementById('mobMoreRoot');
+  if(!mobMoreOpen || !cloud.user || !isApproved()){
+    if(root) root.remove();
+    return;
+  }
+  if(!root){
+    root = document.createElement('div');
+    root.id = 'mobMoreRoot';
+    root.className = 'mob-more-bg no-print';
+    root.setAttribute('data-a', 'closeMobMoreBg');
+    document.body.appendChild(root);
+  }
+  const rest = NAV.filter(n => !['Visão geral','Planilha','Registrar','Revisões'].includes(n.id));
+  root.innerHTML = `<div class="mob-more-sheet" role="dialog" aria-modal="true" aria-label="Mais opções">
+    <div class="between" style="margin-bottom:4px">
+      <b style="font-size:15px">Todas as abas</b>
+      <button type="button" class="sm g" data-a="toggleMobMore">${ICONS.x} Fechar</button>
+    </div>
+    <div class="mob-more-grid">
+      ${rest.map(n => `<button type="button" class="mob-more-item ${view===n.id?'on':''}" data-a="mobPickNav" data-id="${n.id}">
+        ${n.icon}<span>${n.label}</span>
+        ${n.id==='Dados' && isAdmin() && cloud.pendingCnt ? `<span class="badge red" style="margin-left:auto">${cloud.pendingCnt}</span>` : ''}
+      </button>`).join('')}
+      <button type="button" class="mob-more-item" style="color:var(--red)" data-a="authSignOut">
+        ${ICONS.x}<span>Sair da conta</span>
+      </button>
+    </div>
+  </div>`;
+}
 const TOUR_STEPS = [
   {
     sel:'',

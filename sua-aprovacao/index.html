@@ -4922,11 +4922,11 @@ const A = {
     modal = {
       title:'Anotar questões — ' + t.n.slice(0, 36),
       body:`<div class="grid g-3 mb">
-        <label class="field">Questões<input id="plQ" type="number" min="1" value="10"></label>
-        <label class="field">Acertos<input id="plA" type="number" min="0" value="8"></label>
-        <label class="field">Tempo (min)<input id="plM" type="number" min="1" value="20"></label>
+        <label class="field">Questões<input id="plQ" type="number" min="1" value="" placeholder="Ex.: 10"></label>
+        <label class="field">Acertos<input id="plA" type="number" min="0" value="" placeholder="Ex.: 8"></label>
+        <label class="field">Tempo (min)<input id="plM" type="number" min="1" value="" placeholder="Ex.: 20"></label>
       </div>
-      <label class="field">Anotação (opcional)<input id="plN" placeholder="Ex.: errei exceções do art. 5º"></label>`,
+      <label class="field">Anotação (opcional)<input id="plN" value="" placeholder="Ex.: errei exceções do art. 5º"></label>`,
       foot:`<button data-a="closeModal">Cancelar</button><button class="p" data-a="plSaveAnotar" data-id="${esc(id)}">${ICONS.check} Salvar</button>`
     };
     renderModal();
@@ -4935,9 +4935,9 @@ const A = {
     const t = S.ts[id]; if(!t) return;
     const q = Math.max(0, +val('plQ') || 0);
     const a = Math.min(q, Math.max(0, +val('plA') || 0));
-    const min = Math.max(1, +val('plM') || 20);
+    const min = Math.max(0, +val('plM') || 0);
     if(!q){ toast('Informe pelo menos 1 questão.', 'err'); return; }
-    S.log.push({id, d:day(), min, q, a, tipo:'Questões', note:val('plN')});
+    S.log.push({id, d:day(), min: min || 1, q, a, tipo:'Questões', note:val('plN')});
     t.m = Math.max(t.m || 0, Math.round(a / q * 100));
     reviewTopic(t, day());
     modal = null; save(); render();

@@ -677,14 +677,12 @@ const NAV = [
   {id:'Visão geral', label:'Painel',     sub:'Visão consolidada de todos os seus editais', icon:ICONS.home},
   {id:'Concursos',   label:'Concursos',  sub:'Gerencie concursos de qualquer área e banca', icon:ICONS.award},
   {id:'Importar',    label:'Importar',   sub:'PDF multi-banca, texto livre ou tópico avulso', icon:ICONS.upload},
-  {id:'Biblioteca',  label:'Biblioteca', sub:'Assuntos únicos compartilhados entre editais', icon:ICONS.book},
-  {id:'Planilha',    label:'Planilha',   sub:'Controle por disciplina: teoria, erros e revisões', icon:ICONS.grid},
+  {id:'Planilha',    label:'Planilha',   sub:'Controle por disciplina: metas, teoria, erros e revisões', icon:ICONS.grid},
   {id:'Ciclo',       label:'Ciclo',      sub:'Ciclo automático baseado em peso e desempenho', icon:ICONS.refresh},
   {id:'Registrar',   label:'Registrar',  sub:'Cronômetro, Pomodoro e sessões de estudo', icon:ICONS.clock},
   {id:'Simulados',   label:'Simulados',  sub:'Histórico e evolução de simulados e redações', icon:ICONS.clipboard},
   {id:'Revisões',    label:'Revisões',   sub:'Repetição espaçada e Caderno de Erros', icon:ICONS.repeat},
-  {id:'Previsão',    label:'Previsão',   sub:'Simulador de ritmo, metas e relatório PDF', icon:ICONS.chart},
-  {id:'Dados',       label:'Dados',      sub:'Preferências, backups JSON e exportação CSV', icon:ICONS.db}
+  {id:'Dados',       label:'Dados',      sub:'Conta, preferências e backups JSON/CSV', icon:ICONS.db}
 ];
 
 /* ==================== ESTADO & PERSISTÊNCIA ==================== */
@@ -2684,7 +2682,7 @@ const V = {
         <button class="p" data-v="Concursos">${ICONS.award} Escolher concurso pronto</button>
         <button data-a="openNewC">${ICONS.plus} Cadastrar manualmente</button>
         ${isAdmin() ? `<button data-v="Importar">${ICONS.upload} Importar PDF</button>` : ''}
-        <button class="g" data-a="demo">${ICONS.star} Ver demonstração</button>
+        ${isTestMode() ? `<button class="g" data-a="demo">${ICONS.star} Ver demonstração</button>` : ''}
       </div>
     </div>`;
   }
@@ -3150,15 +3148,11 @@ const V = {
       ${metas.slice().sort((a,b)=>(Number(a.num)||0)-(Number(b.num)||0)).map(m => {
         const mTopics = (m.topics || []).filter(id => S.ts[id]);
         const mDone = mTopics.filter(id => S.ts[id].pTeo || done(S.ts[id])).length;
-        const mQ = mTopics.reduce((s, id) => s + (qMap[id]?.q || 0), 0);
-        const mGoal = Number(m.qGoal) || 0;
-        const mGoalPct = mGoal ? Math.min(100, Math.round(mQ / mGoal * 100)) : 0;
         return `<div class="meta-card ${m.done?'done':''}">
           <button type="button" class="pl-chk ${m.done?'on':''}" data-a="plToggleMeta" data-id="${esc(c.id+'|'+m.id)}" title="${m.done?'Reabrir meta':'Concluir meta e seus assuntos'}">${m.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</button>
           <div class="meta-card-body">
             <b>${esc(metaTag(m))}${m.nome ? ' — ' + esc(m.nome) : ''}</b>
-            <small>${mTopics.length} assunto(s) • ${mDone}/${mTopics.length} concluídos${mGoal?` • Questões: ${mQ}/${mGoal}`:''}</small>
-            ${mGoal ? bar(mGoalPct, 'sm') : ''}
+            <small>${mTopics.length} assunto(s) • ${mDone}/${mTopics.length} concluídos</small>
             <div class="flex" style="gap:4px;margin-top:6px">
               <button class="sm g" style="padding:2px 7px;font-size:11px" data-a="plOpenMetaModal" data-id="${esc(c.id+'|'+m.id)}">Editar</button>
               <button class="sm g" style="padding:2px 7px;font-size:11px;color:var(--red)" data-a="plDelMeta" data-id="${esc(c.id+'|'+m.id)}">Excluir</button>
@@ -3219,20 +3213,15 @@ const V = {
     const totalQ = items.reduce((s, x) => s + (qMap[x.id]?.q || 0), 0);
     const totalA = items.reduce((s, x) => s + (qMap[x.id]?.a || 0), 0);
     const totalAcc = totalQ ? Math.round(totalA / totalQ * 100) + '%' : '—';
-    const disGoal = Number(c.disQGoals?.[dis]) || 0;
-    const disGoalPct = disGoal ? Math.min(100, Math.round(totalQ / disGoal * 100)) : 0;
 
     return `<tr class="pl-dis-hd">
       <td colspan="${cols}" style="background:color-mix(in srgb,${col} 12%,var(--card))">
-        <div style="display:flex;align-items:center;gap:8px;padding-right:10px">
-          <button type="button" class="pl-dis-btn" style="flex:1" data-a="plToggleDis" data-id="${esc(c.id+'|'+dis)}">
-            <span style="transform:${open?'rotate(90deg)':'none'};display:inline-block;transition:.15s">▸</span>
-            <span class="pl-dot" style="background:${col}"></span>
-            <span>${esc(dis)}</span>
-            <span class="mut" style="margin-left:auto;font-size:12px;font-weight:500">${teoDone}/${items.length} estudados${disGoal?` • Q: ${totalQ}/${disGoal} (${disGoalPct}%)`:''}</span>
-          </button>
-          <button type="button" class="sm g" style="padding:3px 8px;font-size:11px;flex-shrink:0" data-a="plOpenDisQGoal" data-id="${esc(c.id+'|'+dis)}" title="Definir meta de questões para esta disciplina">${disGoal?`🎯 ${disGoal}q`:'+ Meta Q'}</button>
-        </div>
+        <button type="button" class="pl-dis-btn" data-a="plToggleDis" data-id="${esc(c.id+'|'+dis)}">
+          <span style="transform:${open?'rotate(90deg)':'none'};display:inline-block;transition:.15s">▸</span>
+          <span class="pl-dot" style="background:${col}"></span>
+          <span>${esc(dis)}</span>
+          <span class="mut" style="margin-left:auto;font-size:12px;font-weight:500">${teoDone}/${items.length} estudados${totalQ?` • ${totalAcc}`:''}</span>
+        </button>
       </td>
     </tr>
     ${open ? `<tr>
@@ -3592,10 +3581,14 @@ const V = {
     o.a += Number(l.a) || 0;
     o.min += Number(l.min) || 0;
   });
-  const allErros = Object.entries(agg)
-    .filter(([i, o]) => o.q > 0 && S.ts[i] && who(i).length && (o.a / o.q) < 0.6)
-    .map(([i, o]) => ({id:i, t:S.ts[i], q:o.q, a:o.a, acc:Math.round((o.a / o.q) * 100)}))
-    .sort((x, y) => x.acc - y.acc || y.q - x.q);
+  const allErros = Object.entries(S.ts)
+    .filter(([i, t]) => t && who(i).length && (t.pErr || (agg[i]?.q > 0 && (agg[i].a / agg[i].q) < 0.6)))
+    .map(([i, t]) => {
+      const o = agg[i] || {q:0, a:0};
+      const acc = o.q ? Math.round((o.a / o.q) * 100) : null;
+      return {id:i, t, q:o.q, a:o.a, acc, manual:!!t.pErr};
+    })
+    .sort((x, y) => (x.acc ?? 101) - (y.acc ?? 101) || y.q - x.q);
 
   const errDisList = [...new Set(allErros.map(e => e.t.dis).filter(Boolean))].sort();
   const selC = S.cs.find(c => c.id === filters.errConcurso);
@@ -3627,7 +3620,7 @@ const V = {
     ${erros.length ? erros.map(e => `<div class="row">
       <div class="row-main">
         <div class="row-title">${dots(e.id)} <b>${esc(e.t.n)}</b> <span class="badge">${esc(e.t.dis)}</span></div>
-        <div class="row-sub">Desempenho: <span class="badge ${e.acc<40?'red':'amber'}">${e.a}/${e.q} (${e.acc}%)</span> • Domínio: ${e.t.m||0}%</div>
+        <div class="row-sub">${e.q ? `Desempenho: <span class="badge ${e.acc<40?'red':e.acc<60?'amber':'blue'}">${e.a}/${e.q} (${e.acc}%)</span> • ` : ''}${e.manual ? '<span class="badge amber">Marcado na Planilha</span> • ' : ''}Domínio: ${e.t.m||0}%</div>
       </div>
       <div class="row-actions">
         <button class="sm" data-a="goReg" data-id="${esc(e.id)}">Estudar</button>
@@ -3828,10 +3821,11 @@ const V = {
           ${ICONS.upload} Restaurar .json
           <input type="file" id="jsonInput" accept=".json" style="position:absolute;inset:0;opacity:0;cursor:pointer">
         </label>
+        <button class="dng" style="margin-left:auto" data-a="askReset">${ICONS.trash} Zerar dados</button>
       </div>
     </div>
   </div>
-  <div class="card">
+  ${isAdmin() ? `<div class="card">
     <h2>Áreas e Bancas Incorporadas ao Painel</h2>
     <p class="mut" style="font-size:12.5px;margin-top:0">Sempre que você escolher <b>Outra</b> ao cadastrar um concurso e incorporar uma nova área ou banca, ela passa a fazer parte das listas do site e aparece aqui.</p>
     <div class="grid g-2">
@@ -3844,18 +3838,7 @@ const V = {
         <div class="flex">${(S.customBancas||[]).length ? S.customBancas.map((b, idx) => `<span class="badge pur">${esc(b)} <button class="sm g" style="border:0;padding:0 4px" data-a="delCustomBanca" data-id="${idx}" title="Remover">×</button></span>`).join('') : '<span class="dim" style="font-size:12.5px">Nenhuma banca personalizada incorporada ainda.</span>'}</div>
       </div>
     </div>
-  </div>
-  <div class="card">
-    <h2>Backup em Texto (Copiar / Colar)</h2>
-    <textarea id="bkTxt">${esc(JSON.stringify(S))}</textarea>
-    <div class="between mt">
-      <button class="dng" data-a="askReset">${ICONS.trash} Zerar todos os dados</button>
-      <div class="flex">
-        <button data-a="copyBk">Copiar texto</button>
-        <button class="p" data-a="restoreBk">Restaurar do texto</button>
-      </div>
-    </div>
-  </div>
+  </div>` : ''}
   <div class="between mut" style="font-size:12px;padding:6px 4px 0">
     <span><b>SUA APROVAÇÃO</b> v${APP_VERSION} • Dados isolados por conta com segurança em nuvem</span>
     <span><a href="landing.html" style="font-size:12px;margin-right:10px">Ver página de planos</a><button type="button" class="sm g" style="border:0;padding:2px 6px" data-a="openLegal">Termos e Privacidade</button></span>
@@ -4292,6 +4275,7 @@ function render(){
     <div class="topbar-right">
       ${dLeft!==null && dLeft>=0 ? `<span class="badge ${dLeft<=30?'red':dLeft<=90?'amber':'blue'}">${ICONS.calendar} ${dLeft}d para ${esc(f.nome.slice(0,18))}</span>` : ''}
       <button class="p sm" data-v="Registrar">${ICONS.plus} Registrar</button>
+      <button class="icon-btn" data-a="printReport" title="Imprimir / Salvar relatório em PDF">${ICONS.printer}</button>
       ${isRealAdmin() ? `<select id="adminModeSel" data-a="changeAdminMode" title="Alternar modo de visualização" style="height:32px;padding:0 8px;border-radius:9px;font-size:12px;font-weight:600;border-color:${isTestMode()?'var(--amber)':isStudentMode()?'var(--cy)':'var(--pur)'}">
         <option value="admin" ${adminViewMode==='admin'?'selected':''}>🛡 Admin</option>
         <option value="student" ${adminViewMode==='student'?'selected':''}>🎓 Aluno</option>
@@ -4918,10 +4902,9 @@ const A = {
     });
     modal = {
       title: isEdit ? `Editar ${metaTag(m)}` : 'Nova Meta da Planilha',
-      body:`<div class="grid g-3 mb">
+      body:`<div class="grid g-2 mb">
         <label class="field">Número da Meta<input id="pmNum" type="number" min="1" value="${m.num||1}"></label>
         <label class="field">Título (opcional)<input id="pmNome" value="${esc(m.nome||'')}" placeholder="Ex.: Art. 5º e Nacionalidade"></label>
-        <label class="field">Meta de questões<input id="pmQGoal" type="number" min="0" value="${m.qGoal||''}" placeholder="Ex.: 30"></label>
       </div>
       <div class="mut" style="font-size:12px;margin-bottom:6px">Marque os assuntos desta meta (um assunto pode pertencer a mais de uma meta):</div>
       <div class="meta-pick-list">
